@@ -111,6 +111,15 @@
 
   #tip{position:fixed;pointer-events:none;background:#000d;border:1px solid var(--line);color:var(--text);font-size:.85rem;font-weight:600;padding:5px 10px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:9}
   @media(hover:none){#tip{display:none}}
+  .conthead{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+  .ring{width:118px;height:118px;position:relative}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:2.3rem}
+  .conthead .nm{font-family:"Bebas Neue",Impact,sans-serif;font-size:2.6rem;line-height:1;letter-spacing:.02em}
+  .conthead .meta{color:var(--muted);font-size:.92rem;margin:4px 0 10px}
+  .flag.got::after{content:"✓";margin-left:auto;color:var(--c);font-weight:800}
+  #contbars .prog{cursor:pointer}
+  #contbars .prog:hover .top span:first-child{color:var(--c)}
   footer{color:var(--muted);font-size:.85rem;margin-top:48px}
 </style>
 </head>
@@ -124,6 +133,7 @@
     <a href="#overview" data-t="overview">Overview</a>
     <a href="#map" data-t="map">World Map</a>
     <a href="#countries" data-t="countries">Countries</a>
+    <a href="#continents" data-t="continents">Continents</a>
     <a href="#usa" data-t="usa">USA</a>
     <a href="#togo" data-t="togo">Still To Go</a>
   </nav>
@@ -145,6 +155,7 @@
     <div class="facts" id="facts"></div>
     <h2>By continent</h2>
     <div class="card" id="contbars"></div>
+    <p class="hint" style="text-align:left">Tap a continent to open it.</p>
   </section>
 
   <!-- MAP -->
@@ -156,6 +167,9 @@
         <button class="pill" data-z="balkans">Balkans</button>
         <button class="pill" data-z="asia">SE Asia</button>
         <button class="pill" data-z="americas">Americas</button>
+        <button class="pill" data-z="africa">Africa</button>
+        <button class="pill" data-z="samerica">S America</button>
+        <button class="pill" data-z="oceania">Oceania</button>
       </div>
       <div class="mapbox" id="worldmap"><div class="loading">Loading map…</div>
         <div class="mapctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
@@ -179,6 +193,12 @@
     <div class="pills" id="contfilter"></div>
     <div class="controls"><span class="count" id="ccount"></span></div>
     <div class="flags" id="clist"></div>
+  </section>
+
+  <!-- CONTINENTS -->
+  <section id="t-continents">
+    <div class="pills" id="contabs"></div>
+    <div id="contbody"></div>
   </section>
 
   <!-- USA -->
@@ -296,6 +316,23 @@ const UEFA = [ // the 55 UEFA member nations
 const EUROPE = [ // 47 European countries (UK counted once)
  ["Albania","al"],["Andorra","ad"],["Austria","at"],["Belarus","by"],["Belgium","be"],["Bosnia & Herzegovina","ba"],["Bulgaria","bg"],["Croatia","hr"],["Cyprus","cy"],["Czech Republic","cz"],["Denmark","dk"],["Estonia","ee"],["Finland","fi"],["France","fr"],["Germany","de"],["Greece","gr"],["Hungary","hu"],["Iceland","is"],["Republic of Ireland","ie"],["Italy","it"],["Kosovo","xk"],["Latvia","lv"],["Liechtenstein","li"],["Lithuania","lt"],["Luxembourg","lu"],["Malta","mt"],["Moldova","md"],["Monaco","mc"],["Montenegro","me"],["Netherlands","nl"],["North Macedonia","mk"],["Norway","no"],["Poland","pl"],["Portugal","pt"],["Romania","ro"],["Russia","ru"],["San Marino","sm"],["Serbia","rs"],["Slovakia","sk"],["Slovenia","si"],["Spain","es"],["Sweden","se"],["Switzerland","ch"],["Turkey","tr"],["Ukraine","ua"],["United Kingdom","gb"],["Vatican City","va"]
 ];
+/* every country, by continent — used for the % per continent */
+const CONTINENTS = {
+ "Europe": EUROPE,
+ "Asia": [["Afghanistan","af"],["Armenia","am"],["Azerbaijan","az"],["Bahrain","bh"],["Bangladesh","bd"],["Bhutan","bt"],["Brunei","bn"],["Cambodia","kh"],["China","cn"],["Georgia","ge"],["India","in"],["Indonesia","id"],["Iran","ir"],["Iraq","iq"],["Israel","il"],["Japan","jp"],["Jordan","jo"],["Kazakhstan","kz"],["Kuwait","kw"],["Kyrgyzstan","kg"],["Laos","la"],["Lebanon","lb"],["Malaysia","my"],["Maldives","mv"],["Mongolia","mn"],["Myanmar","mm"],["Nepal","np"],["North Korea","kp"],["Oman","om"],["Pakistan","pk"],["Palestine","ps"],["Philippines","ph"],["Qatar","qa"],["Saudi Arabia","sa"],["Singapore","sg"],["South Korea","kr"],["Sri Lanka","lk"],["Syria","sy"],["Taiwan","tw"],["Tajikistan","tj"],["Thailand","th"],["Timor-Leste","tl"],["Turkmenistan","tm"],["United Arab Emirates","ae"],["Uzbekistan","uz"],["Vietnam","vn"],["Yemen","ye"]],
+ "Africa": [["Algeria","dz"],["Angola","ao"],["Benin","bj"],["Botswana","bw"],["Burkina Faso","bf"],["Burundi","bi"],["Cabo Verde","cv"],["Cameroon","cm"],["Central African Republic","cf"],["Chad","td"],["Comoros","km"],["DR Congo","cd"],["Republic of the Congo","cg"],["Djibouti","dj"],["Egypt","eg"],["Equatorial Guinea","gq"],["Eritrea","er"],["Eswatini","sz"],["Ethiopia","et"],["Gabon","ga"],["Gambia","gm"],["Ghana","gh"],["Guinea","gn"],["Guinea-Bissau","gw"],["Ivory Coast","ci"],["Kenya","ke"],["Lesotho","ls"],["Liberia","lr"],["Libya","ly"],["Madagascar","mg"],["Malawi","mw"],["Mali","ml"],["Mauritania","mr"],["Mauritius","mu"],["Morocco","ma"],["Mozambique","mz"],["Namibia","na"],["Niger","ne"],["Nigeria","ng"],["Rwanda","rw"],["São Tomé & Príncipe","st"],["Senegal","sn"],["Seychelles","sc"],["Sierra Leone","sl"],["Somalia","so"],["South Africa","za"],["South Sudan","ss"],["Sudan","sd"],["Tanzania","tz"],["Togo","tg"],["Tunisia","tn"],["Uganda","ug"],["Zambia","zm"],["Zimbabwe","zw"]],
+ "North America": [["Antigua & Barbuda","ag"],["Bahamas","bs"],["Barbados","bb"],["Belize","bz"],["Canada","ca"],["Costa Rica","cr"],["Cuba","cu"],["Dominica","dm"],["Dominican Republic","do"],["El Salvador","sv"],["Grenada","gd"],["Guatemala","gt"],["Haiti","ht"],["Honduras","hn"],["Jamaica","jm"],["Mexico","mx"],["Nicaragua","ni"],["Panama","pa"],["St Kitts & Nevis","kn"],["St Lucia","lc"],["St Vincent & the Grenadines","vc"],["Trinidad & Tobago","tt"],["United States","us"]],
+ "South America": [["Argentina","ar"],["Bolivia","bo"],["Brazil","br"],["Chile","cl"],["Colombia","co"],["Ecuador","ec"],["Guyana","gy"],["Paraguay","py"],["Peru","pe"],["Suriname","sr"],["Uruguay","uy"],["Venezuela","ve"]],
+ "Oceania": [["Australia","au"],["Fiji","fj"],["Kiribati","ki"],["Marshall Islands","mh"],["Micronesia","fm"],["Nauru","nr"],["New Zealand","nz"],["Palau","pw"],["Papua New Guinea","pg"],["Samoa","ws"],["Solomon Islands","sb"],["Tonga","to"],["Tuvalu","tv"],["Vanuatu","vu"]],
+};
+const CONT_META = {
+ "Europe": {emoji:"🏰", map:"europe", col:"var(--c)"},
+ "Asia": {emoji:"🏯", map:"asiaall", col:"var(--c4)"},
+ "Africa": {emoji:"🐪", map:"africa", col:"var(--c3)"},
+ "North America": {emoji:"🗽", map:"namerica", col:"var(--c2)"},
+ "South America": {emoji:"🦜", map:"samerica", col:"#b48cff"},
+ "Oceania": {emoji:"🦘", map:"oceania", col:"#ff8fc7"},
+};
 const HOME = [-1.51, 52.41]; // Coventry
 const EARTH_LAND = 148940000; // km²
 const UK_AREA = 242495;
@@ -351,9 +388,10 @@ $("#progress").innerHTML = [
   progBar("UN countries", `${unCount} / 193`, unCount/193*100, "var(--c3)"),
   progBar("Earth's land area", `${landPct}%`, landPct, "#b48cff"),
 ].join("");
-const contCount = conts.map(c => [c, COUNTRIES.filter(x => x.cont === c).length]);
-const maxC = Math.max(...contCount.map(c => c[1]));
-$("#contbars").innerHTML = contCount.map(([c,n]) => progBar(c, n, n/maxC*100, "var(--c)")).join("");
+const contStat = c => { const all = CONTINENTS[c], done = all.filter(x => isVisitedName(x[0])).length; return {done, total: all.length, pct: Math.round(done / all.length * 100)}; };
+$("#contbars").innerHTML = Object.keys(CONTINENTS).map(c => { const st = contStat(c); return progBar(`${CONT_META[c].emoji} ${c}`, `${st.pct}% · ${st.done} / ${st.total}`, st.pct, CONT_META[c].col).replace('class="prog"', `class="prog" data-c="${c}"`); }).join("")
+  + progBar("🐧 Antarctica", "0%", 0, "#ffffff");
+$("#contbars").onclick = e => { const p = e.target.closest(".prog[data-c]"); if (p) openContinent(p.dataset.c); };
 
 /* fun facts */
 (function facts(){
@@ -386,6 +424,7 @@ function showTab(t){
   growBars(sec);
   if (t === "map") ensureWorldMap();
   if (t === "usa") ensureUSMap();
+  if (t === "continents") renderContinent();
 }
 window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
 
@@ -481,7 +520,8 @@ function ensureWorldMap(){
     const zoomTo = (lonlat, k) => { const [x,y] = proj(lonlat); svg.transition().duration(900).call(zoom.transform, d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-x,-y)); };
     $("#zin").onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1.8);
     $("#zout").onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1/1.8);
-    const VIEWS = { europe: [[14,53],4.6], balkans: [[20.5,43],12], asia: [[102,15],6], americas: [[-90,30],2.4] };
+    const VIEWS = { europe: [[14,53],4.6], balkans: [[20.5,43],12], asia: [[102,15],6], asiaall: [[88,32],2.6], americas: [[-90,30],2.4], namerica: [[-95,40],2.6], africa: [[18,2],2.4], samerica: [[-60,-20],2.6], oceania: [[150,-22],3.2] };
+    wm.view = z => { const v = VIEWS[z]; document.querySelectorAll('#mapviews .pill').forEach(x => x.classList.toggle('on', x.dataset.z === z)); if (v) zoomTo(v[0], v[1]); };
     $("#mapviews").onclick = e => {
       const b = e.target.closest(".pill"); if (!b) return;
       document.querySelectorAll("#mapviews .pill").forEach(x => x.classList.toggle("on", x === b));
@@ -606,6 +646,54 @@ $("#spinbtn").onclick = () => {
     else { btn.disabled = false; pick.style.color = "var(--c)"; setTimeout(() => pick.style.color = "", 1200); }
   })();
 };
+
+/* ===== continents ===== */
+let contCurrent = "Europe", contShow = "all";
+const contKeys = Object.keys(CONTINENTS);
+const contSlug = c => c.toLowerCase().replace(/ /g, "-");
+$("#contabs").innerHTML = contKeys.map(c => `<button class="pill" data-c="${c}">${CONT_META[c].emoji} ${c} · ${contStat(c).pct}%</button>`).join("");
+$("#contabs").onclick = e => { const b = e.target.closest(".pill"); if (b) openContinent(b.dataset.c); };
+function ring(pct, col){
+  const r = 52, C = 2 * Math.PI * r;
+  return `<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" fill="none" stroke="#ffffff12" stroke-width="12"/><circle class="arc" cx="60" cy="60" r="${r}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C * (1 - pct / 100)}" style="transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)"/></svg><b>${pct}%</b></div>`;
+}
+function renderContinent(){
+  const c = contCurrent, m = CONT_META[c], st = contStat(c);
+  document.querySelectorAll("#contabs .pill").forEach(x => x.classList.toggle("on", x.dataset.c === c));
+  // tiles: UK shown as its four nations; extra visited places (e.g. Northern Cyprus) added at the end
+  let tiles = [];
+  CONTINENTS[c].forEach(([n,f]) => {
+    if (n === "United Kingdom") { const uk = COUNTRIES.filter(x => x.uk); if (uk.length) uk.forEach(x => tiles.push([x.name, x.flag, true])); else tiles.push([n, f, false]); }
+    else tiles.push([n, f, isVisitedName(n)]);
+  });
+  const listed = new Set(tiles.map(t => t[0]));
+  COUNTRIES.filter(x => x.cont === c && !listed.has(x.name)).forEach(x => tiles.push([x.name, x.flag, true, "not counted in the %"]));
+  tiles.sort((a,b) => a[0].localeCompare(b[0]));
+  const shown = tiles.filter(t => contShow === "all" || (contShow === "got" ? t[2] : !t[2]));
+  const nearest = COUNTRIES.filter(x => x.cont === c && !x.home).sort((a,b) => a.mi - b.mi)[0];
+  const furthest = COUNTRIES.filter(x => x.cont === c && !x.home).sort((a,b) => b.mi - a.mi)[0];
+  $("#contbody").innerHTML = `
+    <div class="card conthead">${ring(st.pct, m.col)}
+      <div><div class="nm">${m.emoji} ${c}</div>
+      <div class="meta">${st.done} of ${st.total} countries visited${st.total - st.done ? ` · ${st.total - st.done} to go` : " · complete! 🏆"}${furthest ? `<br>Furthest: ${esc(furthest.name)} (${fmt(furthest.mi)} mi)` : ""}${nearest && nearest !== furthest ? ` · Nearest: ${esc(nearest.name)} (${fmt(nearest.mi)} mi)` : ""}</div>
+      <button class="pill" id="contmap">🗺️ See it on the map</button></div>
+    </div>
+    <div class="pills" id="contshow" style="margin-top:16px">
+      <button class="pill${contShow === "all" ? " on" : ""}" data-s="all">All · ${tiles.length}</button>
+      <button class="pill${contShow === "got" ? " on" : ""}" data-s="got">Visited · ${tiles.filter(t => t[2]).length}</button>
+      <button class="pill${contShow === "todo" ? " on" : ""}" data-s="todo">Not yet · ${tiles.filter(t => !t[2]).length}</button>
+    </div>
+    <div class="flags">${shown.map(([n,f,v,note]) => `<div class="flag ${v ? "got" : "todo"}" ${v ? `data-n="${esc(n)}"` : ""}>${img(f)}<div><div class="n">${esc(n)}</div>${note ? `<div class="m">${note}</div>` : ""}</div></div>`).join("") || `<div class="empty">Nothing here yet.</div>`}</div>`;
+  setTimeout(() => document.querySelectorAll("#contbody .arc").forEach(a => a.style.strokeDashoffset = a.dataset.off), 60);
+  $("#contshow").onclick = e => { const b = e.target.closest(".pill"); if (b) { contShow = b.dataset.s; renderContinent(); } };
+  $("#contmap").onclick = async () => { location.hash = "map"; showTab("map"); await ensureWorldMap(); if (wm.view) wm.view(m.map); };
+  $("#contbody .flags").onclick = e => { const t = e.target.closest(".flag[data-n]"); if (t) openCountry(t.dataset.n); };
+}
+function openContinent(c){
+  contCurrent = c; contShow = "all";
+  if (current === "continents") renderContinent(); else { location.hash = "continents"; showTab("continents"); }
+  window.scrollTo({top: $("#tabs").offsetTop, behavior:"smooth"});
+}
 
 /* start */
 showTab(location.hash.slice(1) || "overview");
