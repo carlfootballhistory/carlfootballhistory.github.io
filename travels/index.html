@@ -120,6 +120,21 @@
   .flag.got::after{content:"✓";margin-left:auto;color:var(--c);font-weight:800}
   #contbars .prog{cursor:pointer}
   #contbars .prog:hover .top span:first-child{color:var(--c)}
+  details.grp{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;margin-top:12px;overflow:hidden}
+  details.grp summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+  details.grp summary::-webkit-details-marker{display:none}
+  details.grp .ico{font-size:1.7rem;width:36px;text-align:center}
+  details.grp .t{font-family:"Bebas Neue",Impact,sans-serif;font-size:1.7rem;line-height:1;letter-spacing:.02em}
+  details.grp .bar{height:6px;margin-top:6px}
+  details.grp .left{font-weight:700;font-size:.95rem;text-align:right;white-space:nowrap}
+  details.grp .left small{display:block;color:var(--muted);font-weight:500;font-size:.75rem}
+  details.grp .chev{transition:transform .2s;color:var(--muted);margin-left:8px}
+  details.grp[open] .chev{transform:rotate(180deg)}
+  details.grp .body{padding:0 16px 16px}
+  details.grp .body .flags{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  details.grp .body .flag{padding:8px 10px;gap:9px}
+  details.grp .sub2{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin:14px 0 8px}
+  .flag.todo.pickable{cursor:pointer}
   footer{color:var(--muted);font-size:.85rem;margin-top:48px}
 </style>
 </head>
@@ -220,20 +235,16 @@
       <div style="color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.12em;font-weight:600">Where next?</div>
       <img id="pickflag" alt="" style="visibility:hidden" onerror="this.style.visibility='hidden'">
       <div class="big" id="pick">Spin for a trip</div>
-      <div class="seg" id="pickfrom">
-        <button class="pill on" data-p="uefa">UEFA nations</button>
-        <button class="pill" data-p="europe">Europe</button>
-        <button class="pill" data-p="usa">US states</button>
-      </div>
+      <div class="seg" id="pickfrom"></div>
       <button class="btn" id="spinbtn">🎲 Spin</button>
+      <div id="pickmeta" style="color:var(--muted);font-size:.85rem;min-height:1.3em"></div>
     </div>
-    <h2>UEFA nations left</h2>
-    <p class="sub" id="uefasub" style="margin-bottom:12px"></p>
-    <div class="flags" id="uefaleft"></div>
-    <h2>European countries left</h2>
-    <div class="flags" id="europeleft"></div>
-    <h2>US states left</h2>
-    <div class="regions" id="usleft"></div>
+    <div class="stats" id="togostats" style="margin-top:16px"></div>
+    <div class="pills" style="margin-top:22px">
+      <button class="pill" id="openall">Expand all</button>
+      <button class="pill" id="closeall">Collapse all</button>
+    </div>
+    <div id="togolists"></div>
   </section>
 
   <footer>carlfootballhistory.github.io/travels</footer>
@@ -392,6 +403,8 @@ const contStat = c => { const all = CONTINENTS[c], done = all.filter(x => isVisi
 $("#contbars").innerHTML = Object.keys(CONTINENTS).map(c => { const st = contStat(c); return progBar(`${CONT_META[c].emoji} ${c}`, `${st.pct}% · ${st.done} / ${st.total}`, st.pct, CONT_META[c].col).replace('class="prog"', `class="prog" data-c="${c}"`); }).join("")
   + progBar("🐧 Antarctica", "0%", 0, "#ffffff");
 $("#contbars").onclick = e => { const p = e.target.closest(".prog[data-c]"); if (p) openContinent(p.dataset.c); };
+
+const contSlug = c => c.toLowerCase().replace(/ /g, "-");
 
 /* fun facts */
 (function facts(){
@@ -625,32 +638,59 @@ $("#slist").onclick = async e => { const b = e.target.closest(".flag"); if (!b) 
 const uefaLeft = UEFA.filter(u => !visitedNames.has(u[0]));
 const europeLeft = EUROPE.filter(e => !isVisitedName(e[0]));
 const statesLeft = ALL_STATES.filter(s => !visitedStates.has(s[0]));
-$("#uefasub").textContent = `${uefaDone} of ${UEFA.length} done — ${uefaLeft.length} to go to complete the set.`;
-const todoTile = ([n,f]) => `<div class="flag todo">${img(f)}<div><div class="n">${esc(n)}</div></div></div>`;
-$("#uefaleft").innerHTML = uefaLeft.map(todoTile).join("") || `<div class="empty">All 55 done! 🏆</div>`;
-$("#europeleft").innerHTML = europeLeft.map(todoTile).join("") || `<div class="empty">The whole of Europe — done! 🏆</div>`;
-$("#usleft").innerHTML = REGIONS.map(r => { const l = statesLeft.filter(s => s[2] === r); return l.length ? `<div class="card"><h3 style="margin:0 0 6px">${r} · ${l.length} left</h3><div class="chips">${l.map(s => `<span class="chip">${stLabel(s[0])}</span>`).join("")}</div></div>` : ""; }).join("");
+/* groups of places still to visit */
+const leftIn = list => list.filter(x => !isVisitedName(x[0]));
+const TOGO = [
+  {id:"uefa", name:"UEFA nations", ico:"⚽", col:"var(--c)", total:UEFA.length, left:uefaLeft, note:"All 55 UEFA members — the football set."},
+  ...Object.keys(CONTINENTS).map(c => ({id:contSlug(c), name:c, ico:CONT_META[c].emoji, col:CONT_META[c].col, total:CONTINENTS[c].length, left:leftIn(CONTINENTS[c]).map(x => [...x, c]), cont:c})),
+  {id:"usa", name:"US states", ico:"🇺🇸", col:"var(--c2)", total:50, left:statesLeft.filter(s => s[0] !== "District of Columbia").map(s => [s[0], "us-" + s[1], s[2]]), regions:true},
+];
+const allLeft = Object.keys(CONTINENTS).flatMap(c => leftIn(CONTINENTS[c]).map(x => [...x, c]));
+const unvisitedCont = Object.keys(CONTINENTS).filter(c => contStat(c).done === 0);
 
-let pickFrom = "uefa";
+$("#togostats").innerHTML = statTiles([
+  [allLeft.length, "countries still to visit", "var(--c)"],
+  [`${unvisitedCont.length + 1}`, `continents to start: ${[...unvisitedCont, "Antarctica"].join(", ")}`, "var(--c3)"],
+  [uefaLeft.length, "UEFA nations left", "var(--c2)"],
+  [50 - statesOnly, "US states left", "var(--c4)"],
+]);
+
+const tile = (n, f, m) => `<div class="flag todo pickable" data-n="${esc(n)}" data-f="${esc(f)}">${img(f)}<div><div class="n">${esc(n)}</div>${m ? `<div class="m">${esc(m)}</div>` : ""}</div></div>`;
+$("#togolists").innerHTML = TOGO.map((g, i) => {
+  const done = g.total - g.left.length, pct = Math.round(done / g.total * 100);
+  let body;
+  if (!g.left.length) body = `<div class="empty">All done! 🏆</div>`;
+  else if (g.regions) body = REGIONS.map(r => { const l = g.left.filter(s => s[2] === r); return l.length ? `<div class="sub2">${r} · ${l.length}</div><div class="flags">${l.map(s => tile(s[0], s[1])).join("")}</div>` : ""; }).join("");
+  else body = `<div class="flags">${g.left.map(x => tile(x[0], x[1])).join("")}</div>`;
+  return `<details class="grp" ${i === 0 ? "open" : ""}><summary><div class="ico">${g.ico}</div><div><div class="t">${g.name}</div><div class="bar"><i data-w="${pct}" style="background:${g.col}"></i></div></div><div class="left">${g.left.length} left<small>${done} / ${g.total} · ${pct}%</small></div></summary><div class="body">${g.note ? `<p class="sub" style="margin:0 0 10px;font-size:.9rem">${g.note}</p>` : ""}${body}</div></details>`;
+}).join("");
+$("#openall").onclick = () => document.querySelectorAll("details.grp").forEach(d => d.open = true);
+$("#closeall").onclick = () => document.querySelectorAll("details.grp").forEach(d => d.open = false);
+
+/* spinner */
+const POOLS = { any: ["🌍 Anywhere", allLeft], ...Object.fromEntries(TOGO.map(g => [g.id, [`${g.ico} ${g.id === "uefa" ? "UEFA" : g.name}`, g.left]])) };
+let pickFrom = "any";
+$("#pickfrom").innerHTML = Object.entries(POOLS).map(([k,[label,pool]]) => pool.length ? `<button class="pill${k === pickFrom ? " on" : ""}" data-p="${k}">${label}</button>` : "").join("");
 $("#pickfrom").onclick = e => { const b = e.target.closest(".pill"); if (!b) return; pickFrom = b.dataset.p; document.querySelectorAll("#pickfrom .pill").forEach(x => x.classList.toggle("on", x === b)); };
+function showPick(n, f, meta){ $("#pick").textContent = n; const fl = $("#pickflag"); fl.style.visibility = "visible"; fl.src = flagURL(f); $("#pickmeta").textContent = meta || ""; }
 $("#spinbtn").onclick = () => {
-  const pool = pickFrom === "uefa" ? uefaLeft : pickFrom === "europe" ? europeLeft : statesLeft.map(s => [stLabel(s[0]), "us-" + s[1]]);
-  const pick = $("#pick"), fl = $("#pickflag"), btn = $("#spinbtn");
+  const pool = POOLS[pickFrom][1], pick = $("#pick"), btn = $("#spinbtn");
   if (!pool.length) { pick.textContent = "Nothing left!"; return; }
   btn.disabled = true;
   let i = 0; const steps = 16 + Math.floor(Math.random() * 8);
   (function roll(){
     const p = pool[Math.floor(Math.random() * pool.length)];
-    pick.textContent = p[0]; fl.src = flagURL(p[1]); fl.style.visibility = "visible";
+    const meta = p[2] ? (CONTINENTS[p[2]] ? p[2] : p[2] + " · USA") : "";
+    showPick(p[0], p[1], meta);
     if (++i < steps) setTimeout(roll, 40 + i * i * 1.2);
     else { btn.disabled = false; pick.style.color = "var(--c)"; setTimeout(() => pick.style.color = "", 1200); }
   })();
 };
+$("#togolists").onclick = e => { const t = e.target.closest(".flag.pickable"); if (!t) return; showPick(t.dataset.n, t.dataset.f, "Picked from the list"); window.scrollTo({top: $("#tabs").offsetTop, behavior:"smooth"}); };
 
 /* ===== continents ===== */
 let contCurrent = "Europe", contShow = "all";
 const contKeys = Object.keys(CONTINENTS);
-const contSlug = c => c.toLowerCase().replace(/ /g, "-");
 $("#contabs").innerHTML = contKeys.map(c => `<button class="pill" data-c="${c}">${CONT_META[c].emoji} ${c} · ${contStat(c).pct}%</button>`).join("");
 $("#contabs").onclick = e => { const b = e.target.closest(".pill"); if (b) openContinent(b.dataset.c); };
 function ring(pct, col){
