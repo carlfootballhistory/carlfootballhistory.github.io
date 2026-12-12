@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carl's Stats</title>
 <meta name="description" content="Football, films and gigs: everything I've been to and watched.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0c0b10">
 <style>
   :root{--bg:#111014;--panel:#1b1a20;--line:#2c2a33;--text:#ecebf0;--muted:#9a97a6}
   *{box-sizing:border-box}
@@ -22,11 +24,21 @@
   .card p{margin:0;color:var(--muted)}
   .go{display:inline-block;margin-top:16px;color:var(--c);font-weight:600}
   footer{color:var(--muted);font-size:.85rem;margin-top:48px}
+
+  :root{--bg:#0c0b10;--panel:#17161f;--panel2:#1e1c28;--line:#2a2836;--muted:#9a97ab}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--bg);-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(60vw 50vh at 10% -10%,#5bb8ff22,transparent 70%),radial-gradient(50vw 50vh at 100% 0%,#ff4d5e22,transparent 70%),radial-gradient(60vw 60vh at 50% 120%,#ffc2470f,transparent 70%)}
+  h1{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:clamp(3.4rem,12vw,7rem);line-height:.9;letter-spacing:.01em;text-transform:uppercase}
+  h1 span{background:linear-gradient(100deg,#5bb8ff,#ffc247 50%,#ff4d5e);-webkit-background-clip:text;background-clip:text;color:transparent}
+  a.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border-radius:18px;padding:26px 24px 24px}
+  a.card:hover{box-shadow:0 14px 40px #00000066}
+  h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:2.2rem;letter-spacing:.03em;line-height:1;text-transform:uppercase}
+  .icon{font-size:2.6rem}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Carl's Stats</h1>
+  <h1>Carl's <span>Stats</span></h1>
   <p class="sub">Football, films and gigs: everything I've been to and watched.</p>
   <div class="grid">
     <a class="card" href="my-football-history/" style="--c:#5bb8ff">
