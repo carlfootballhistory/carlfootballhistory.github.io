@@ -138,7 +138,8 @@ const STATES = ["Alabama","Arizona","Arkansas","California","Colorado","Georgia"
 const ST_ABBR = {"Alabama":"al","Arizona":"az","Arkansas":"ar","California":"ca","Colorado":"co","Georgia":"ga","Kansas":"ks","Maryland":"md","Mississippi":"ms","Nevada":"nv","New Jersey":"nj","New York":"ny","North Carolina":"nc","Oklahoma":"ok","Pennsylvania":"pa","South Carolina":"sc","Tennessee":"tn","Utah":"ut","Virginia":"va","District of Columbia":"dc"};
 
 /* ===== helpers ===== */
-const flagURL = f => f.startsWith("http") ? f : `https://flagcdn.com/w80/${f}.png`;
+const DC_FLAG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'%3E%3Crect width='60' height='30' fill='%23fff'/%3E%3Crect y='12' width='60' height='6' fill='%23e91436'/%3E%3Crect y='22' width='60' height='6' fill='%23e91436'/%3E%3Cg fill='%23e91436'%3E%3Cpolygon id='s' points='0,-4 1.18,-1.24 3.8,-1.24 1.9,0.47 2.35,3.24 0,1.53 -2.35,3.24 -1.9,0.47 -3.8,-1.24 -1.18,-1.24' transform='translate(18,6) scale(1)'/%3E%3Cpolygon points='0,-4 1.18,-1.24 3.8,-1.24 1.9,0.47 2.35,3.24 0,1.53 -2.35,3.24 -1.9,0.47 -3.8,-1.24 -1.18,-1.24' transform='translate(30,6)'/%3E%3Cpolygon points='0,-4 1.18,-1.24 3.8,-1.24 1.9,0.47 2.35,3.24 0,1.53 -2.35,3.24 -1.9,0.47 -3.8,-1.24 -1.18,-1.24' transform='translate(42,6)'/%3E%3C/g%3E%3C/svg%3E";
+const flagURL = f => /^(https?:|data:)/.test(f) ? f : `https://flagcdn.com/w80/${f}.png`;
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"");
 const flagTile = (name, flag) => `<div class="flag"><img src="${flagURL(flag)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${esc(name)}</div>`;
@@ -162,7 +163,7 @@ document.getElementById("countries").innerHTML = order.filter(c => conts.include
   const list = COUNTRIES.filter(c => c.cont === cont).sort((a,b) => a.name.localeCompare(b.name));
   return `<h3>${cont} · ${list.length}</h3><div class="flags">${list.map(c => flagTile(c.name, c.flag)).join("")}</div>`;
 }).join("");
-document.getElementById("states").innerHTML = STATES.map(s => flagTile(s === "District of Columbia" ? "Washington, D.C." : s, "us-" + ST_ABBR[s])).join("");
+document.getElementById("states").innerHTML = STATES.map(s => flagTile(s === "District of Columbia" ? "Washington, D.C." : s, (s === "District of Columbia" ? DC_FLAG : "us-" + ST_ABBR[s]))).join("");
 
 /* ===== maps ===== */
 const tip = document.getElementById("tip");
