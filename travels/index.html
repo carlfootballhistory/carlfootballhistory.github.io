@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Places I've Been · Carl's Stats</title>
+<meta name="description" content="Every country and US state I've been to.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0c0b10">
+<style>
+  :root{--bg:#0c0b10;--panel:#17161f;--panel2:#1e1c28;--line:#2a2836;--text:#ecebf0;--muted:#9a97ab;--c:#3ddc97;--c2:#5bb8ff;--land:#24222f}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(60vw 50vh at 10% -10%,#3ddc9722,transparent 70%),radial-gradient(50vw 50vh at 100% 0%,#5bb8ff22,transparent 70%)}
+  .wrap{max-width:1040px;margin:0 auto;padding:40px 20px 60px}
+  a.back{color:var(--muted);text-decoration:none;font-weight:500;font-size:.95rem}
+  a.back:hover{color:var(--text)}
+  h1{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:clamp(3.2rem,11vw,6.4rem);line-height:.9;margin:22px 0 10px;text-transform:uppercase;letter-spacing:.01em}
+  h1 span{background:linear-gradient(100deg,#3ddc97,#5bb8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  p.sub{color:var(--muted);margin:0 0 30px;font-size:1.05rem}
+  h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:2.1rem;letter-spacing:.03em;line-height:1;margin:44px 0 16px;text-transform:uppercase}
+  h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:26px 0 10px;font-weight:600}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .stat b{display:block;font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:2.8rem;line-height:1;color:var(--c)}
+  .stat:nth-child(2) b{color:var(--c2)} .stat:nth-child(3) b{color:#ffc247} .stat:nth-child(4) b{color:#ff4d5e}
+  .stat span{color:var(--muted);font-size:.88rem}
+  .mapcard{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:18px;position:relative}
+  .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .tabs button{font:600 .85rem Inter,sans-serif;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+  .tabs button.on{color:#0c0b10;background:var(--c);border-color:var(--c)}
+  svg{display:block;width:100%;height:auto}
+  .land{fill:var(--land);stroke:#0c0b10;stroke-width:.4}
+  .land.v{fill:var(--c)}
+  .land.v:hover,.land:hover{fill:#ffc247}
+  .dot{fill:var(--c);stroke:#0c0b10;stroke-width:1}
+  .state{fill:var(--land);stroke:#0c0b10;stroke-width:.6}
+  .state.v{fill:var(--c2)}
+  .state:hover{fill:#ffc247}
+  .loading{color:var(--muted);padding:60px 0;text-align:center}
+  #tip{position:fixed;pointer-events:none;background:#000d;border:1px solid var(--line);color:var(--text);font-size:.85rem;font-weight:600;padding:5px 10px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:9}
+  .flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+  .flag{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-weight:500;font-size:.95rem}
+  .flag img{width:30px;height:20px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px #ffffff1f;flex:none}
+  .legend{color:var(--muted);font-size:.85rem;margin-top:8px}
+  footer{color:var(--muted);font-size:.85rem;margin-top:48px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← Carl's Stats</a>
+  <h1>Places I've <span>Been</span></h1>
+  <p class="sub">Every country and US state I've set foot in.</p>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="mapcard">
+    <div class="tabs" id="tabs">
+      <button data-v="world" class="on">World</button>
+      <button data-v="europe">Europe</button>
+      <button data-v="usa">USA</button>
+    </div>
+    <div id="map"><div class="loading">Loading map…</div></div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <h2>Countries</h2>
+  <div id="countries"></div>
+
+  <h2>US States</h2>
+  <div class="flags" id="states"></div>
+
+  <footer>carlfootballhistory.github.io/travels</footer>
+</div>
+<div id="tip"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script>
+/* ===== DATA — edit these lists to add new places =====
+   name: as shown; flag: flagcdn code (or full image URL); cont: continent;
+   map: ISO numeric id(s) and/or map names used to colour the world map */
+const COUNTRIES = [
+  {name:"Albania",flag:"al",cont:"Europe",map:["008"]},
+  {name:"Andorra",flag:"ad",cont:"Europe",map:["020"]},
+  {name:"Austria",flag:"at",cont:"Europe",map:["040"]},
+  {name:"Belgium",flag:"be",cont:"Europe",map:["056"]},
+  {name:"Bosnia & Herzegovina",flag:"ba",cont:"Europe",map:["070","Bosnia and Herz."]},
+  {name:"Bulgaria",flag:"bg",cont:"Europe",map:["100"]},
+  {name:"Croatia",flag:"hr",cont:"Europe",map:["191"]},
+  {name:"Cuba",flag:"cu",cont:"North America",map:["192"]},
+  {name:"Cyprus",flag:"cy",cont:"Europe",map:["196"]},
+  {name:"Czech Republic",flag:"cz",cont:"Europe",map:["203","Czechia"]},
+  {name:"Denmark",flag:"dk",cont:"Europe",map:["208"]},
+  {name:"Egypt",flag:"eg",cont:"Africa",map:["818"]},
+  {name:"England",flag:"gb-eng",cont:"Europe",map:["826","United Kingdom"],uk:true},
+  {name:"Estonia",flag:"ee",cont:"Europe",map:["233"]},
+  {name:"Finland",flag:"fi",cont:"Europe",map:["246"]},
+  {name:"France",flag:"fr",cont:"Europe",map:["250","France"]},
+  {name:"Germany",flag:"de",cont:"Europe",map:["276"]},
+  {name:"Greece",flag:"gr",cont:"Europe",map:["300"]},
+  {name:"Hungary",flag:"hu",cont:"Europe",map:["348"]},
+  {name:"Italy",flag:"it",cont:"Europe",map:["380"]},
+  {name:"Kosovo",flag:"xk",cont:"Europe",map:["Kosovo"],nonUN:true},
+  {name:"Laos",flag:"la",cont:"Asia",map:["418","Laos"]},
+  {name:"Latvia",flag:"lv",cont:"Europe",map:["428"]},
+  {name:"Liechtenstein",flag:"li",cont:"Europe",map:["438"]},
+  {name:"Lithuania",flag:"lt",cont:"Europe",map:["440"]},
+  {name:"Luxembourg",flag:"lu",cont:"Europe",map:["442"]},
+  {name:"Malta",flag:"mt",cont:"Europe",map:["470"]},
+  {name:"Morocco",flag:"ma",cont:"Africa",map:["504"]},
+  {name:"Monaco",flag:"mc",cont:"Europe",map:["492"]},
+  {name:"Montenegro",flag:"me",cont:"Europe",map:["499"]},
+  {name:"Netherlands",flag:"nl",cont:"Europe",map:["528"]},
+  {name:"North Macedonia",flag:"mk",cont:"Europe",map:["807","Macedonia","North Macedonia"]},
+  {name:"Northern Cyprus",flag:"https://upload.wikimedia.org/wikipedia/commons/1/1e/Flag_of_the_Turkish_Republic_of_Northern_Cyprus.svg",cont:"Europe",map:["N. Cyprus","Northern Cyprus"],nonUN:true},
+  {name:"Northern Ireland",flag:"gb-nir",cont:"Europe",map:["826","United Kingdom"],uk:true},
+  {name:"Norway",flag:"no",cont:"Europe",map:["578","Norway"]},
+  {name:"Poland",flag:"pl",cont:"Europe",map:["616"]},
+  {name:"Portugal",flag:"pt",cont:"Europe",map:["620"]},
+  {name:"Republic of Ireland",flag:"ie",cont:"Europe",map:["372"]},
+  {name:"Romania",flag:"ro",cont:"Europe",map:["642"]},
+  {name:"San Marino",flag:"sm",cont:"Europe",map:["674"]},
+  {name:"Scotland",flag:"gb-sct",cont:"Europe",map:["826","United Kingdom"],uk:true},
+  {name:"Serbia",flag:"rs",cont:"Europe",map:["688"]},
+  {name:"Slovakia",flag:"sk",cont:"Europe",map:["703"]},
+  {name:"Slovenia",flag:"si",cont:"Europe",map:["705"]},
+  {name:"Spain",flag:"es",cont:"Europe",map:["724"]},
+  {name:"Sweden",flag:"se",cont:"Europe",map:["752"]},
+  {name:"Switzerland",flag:"ch",cont:"Europe",map:["756"]},
+  {name:"Thailand",flag:"th",cont:"Asia",map:["764"]},
+  {name:"Turkey",flag:"tr",cont:"Europe",map:["792","Turkey","Türkiye"]},
+  {name:"United States",flag:"us",cont:"North America",map:["840","United States of America"]},
+  {name:"Vatican City",flag:"va",cont:"Europe",map:["336","Vatican"],nonUN:true},
+  {name:"Wales",flag:"gb-wls",cont:"Europe",map:["826","United Kingdom"],uk:true},
+];
+const STATES = ["Alabama","Arizona","Arkansas","California","Colorado","Georgia","Kansas","Maryland","Mississippi","Nevada","New Jersey","New York","North Carolina","Oklahoma","Pennsylvania","South Carolina","Tennessee","Utah","Virginia","District of Columbia"];
+const ST_ABBR = {"Alabama":"al","Arizona":"az","Arkansas":"ar","California":"ca","Colorado":"co","Georgia":"ga","Kansas":"ks","Maryland":"md","Mississippi":"ms","Nevada":"nv","New Jersey":"nj","New York":"ny","North Carolina":"nc","Oklahoma":"ok","Pennsylvania":"pa","South Carolina":"sc","Tennessee":"tn","Utah":"ut","Virginia":"va","District of Columbia":"dc"};
+
+/* ===== helpers ===== */
+const flagURL = f => f.startsWith("http") ? f : `https://flagcdn.com/w80/${f}.png`;
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"");
+const flagTile = (name, flag) => `<div class="flag"><img src="${flagURL(flag)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${esc(name)}</div>`;
+
+/* ===== stats ===== */
+const ukNations = COUNTRIES.filter(c => c.uk).length;
+const sovereign = COUNTRIES.length - ukNations + (ukNations ? 1 : 0);
+const unCount = sovereign - COUNTRIES.filter(c => c.nonUN).length;
+const conts = [...new Set(COUNTRIES.map(c => c.cont))];
+const statesOnly = STATES.filter(s => s !== "District of Columbia").length;
+document.getElementById("stats").innerHTML = [
+  [COUNTRIES.length, "countries &amp; nations"],
+  [`${unCount}<small style="font-size:1.4rem;color:var(--muted)">/193</small>`, `UN countries (${Math.round(unCount/193*100)}% of the world)`],
+  [conts.length, "continents"],
+  [statesOnly + (STATES.includes("District of Columbia") ? "<small style='font-size:1.4rem;color:var(--muted)'>+DC</small>" : ""), "US states of 50"],
+].map(([n,l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+
+/* ===== lists ===== */
+const order = ["Europe","Asia","Africa","North America","South America","Oceania"];
+document.getElementById("countries").innerHTML = order.filter(c => conts.includes(c)).map(cont => {
+  const list = COUNTRIES.filter(c => c.cont === cont).sort((a,b) => a.name.localeCompare(b.name));
+  return `<h3>${cont} · ${list.length}</h3><div class="flags">${list.map(c => flagTile(c.name, c.flag)).join("")}</div>`;
+}).join("");
+document.getElementById("states").innerHTML = STATES.map(s => flagTile(s === "District of Columbia" ? "Washington, D.C." : s, "us-" + ST_ABBR[s])).join("");
+
+/* ===== maps ===== */
+const tip = document.getElementById("tip");
+function showTip(e, text){ tip.textContent = text; tip.style.left = (e.clientX + 12) + "px"; tip.style.top = (e.clientY - 34) + "px"; tip.style.opacity = 1; }
+function hideTip(){ tip.style.opacity = 0; }
+
+const keyToLabel = new Map();
+COUNTRIES.forEach(c => c.map.forEach(k => {
+  const key = /^\d+$/.test(k) ? "id:" + k : "n:" + norm(k);
+  const label = c.uk ? "United Kingdom" : c.name;
+  keyToLabel.set(key, label);
+}));
+const visitedLabel = f => keyToLabel.get("id:" + f.id) || keyToLabel.get("n:" + norm(f.properties.name));
+
+let world, usa, view = "world";
+const W = 960;
+
+function drawWorld(mode){
+  const countries = topojson.feature(world, world.objects.countries).features.filter(f => f.properties.name !== "Antarctica");
+  let proj, H;
+  if (mode === "europe") {
+    H = 620;
+    proj = d3.geoAzimuthalEqualArea().rotate([-12,-50]);
+    proj.fitExtent([[10,10],[W-10,H-10]], {type:"MultiPoint", coordinates:[[-24,35],[40,35],[-10,71],[34,71],[36,33]]});
+  } else {
+    H = 480;
+    proj = d3.geoNaturalEarth1().fitExtent([[6,6],[W-6,H-6]], {type:"FeatureCollection", features:countries});
+  }
+  const path = d3.geoPath(proj);
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`);
+  svg.append("g").selectAll("path").data(countries).join("path")
+    .attr("d", path)
+    .attr("class", f => "land" + (visitedLabel(f) ? " v" : ""))
+    .on("mousemove", (e,f) => showTip(e, visitedLabel(f) ? "✓ " + visitedLabel(f) : f.properties.name))
+    .on("mouseleave", hideTip);
+  // markers for tiny visited countries that would be invisible
+  const tiny = countries.filter(f => visitedLabel(f) && path.area(f) < 14);
+  svg.append("g").selectAll("circle").data(tiny).join("circle")
+    .attr("class","dot").attr("r", mode === "europe" ? 4.5 : 3.5)
+    .attr("cx", f => (path.centroid(f)[0])).attr("cy", f => path.centroid(f)[1])
+    .on("mousemove", (e,f) => showTip(e, "✓ " + visitedLabel(f)))
+    .on("mouseleave", hideTip);
+  return svg.node();
+}
+
+function drawUSA(){
+  const H = 600;
+  const states = topojson.feature(usa, usa.objects.states).features;
+  const proj = d3.geoAlbersUsa().fitExtent([[10,10],[W-10,H-10]], {type:"FeatureCollection", features:states});
+  const path = d3.geoPath(proj);
+  const set = new Set(STATES);
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`);
+  svg.append("g").selectAll("path").data(states).join("path")
+    .attr("d", path)
+    .attr("class", f => "state" + (set.has(f.properties.name) ? " v" : ""))
+    .on("mousemove", (e,f) => showTip(e, (set.has(f.properties.name) ? "✓ " : "") + f.properties.name))
+    .on("mouseleave", hideTip);
+  const dc = states.find(f => f.properties.name === "District of Columbia");
+  if (dc && set.has(dc.properties.name)) {
+    const [x,y] = path.centroid(dc);
+    svg.append("circle").attr("class","dot").style("fill","var(--c2)").attr("r",4.5).attr("cx",x).attr("cy",y)
+      .on("mousemove", e => showTip(e, "✓ Washington, D.C.")).on("mouseleave", hideTip);
+  }
+  return svg.node();
+}
+
+function render(){
+  const box = document.getElementById("map");
+  box.innerHTML = "";
+  if (view === "usa") {
+    if (!usa) { box.innerHTML = '<div class="loading">Loading map…</div>'; return; }
+    box.appendChild(drawUSA());
+    document.getElementById("legend").textContent = `${statesOnly} of 50 states + Washington, D.C. coloured.`;
+  } else {
+    if (!world) { box.innerHTML = '<div class="loading">Loading map…</div>'; return; }
+    box.appendChild(drawWorld(view));
+    document.getElementById("legend").textContent = "England, Scotland, Wales and Northern Ireland show as the United Kingdom on the map. Dots mark countries too small to see.";
+  }
+}
+
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  view = b.dataset.v;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  render();
+});
+
+Promise.all([
+  d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json").then(d => { world = d; if (view !== "usa") render(); }),
+  d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json").then(d => { usa = d; if (view === "usa") render(); }),
+]).catch(() => { document.getElementById("map").innerHTML = '<div class="loading">Map couldn\'t load — the lists below are complete.</div>'; });
+</script>
+</body>
+</html>
