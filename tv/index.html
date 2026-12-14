@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV Stats · Carl's Stats</title>
+<meta name="description" content="Every TV show I've watched, from my Serializd diary.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0c0b10">
+<style>
+  :root{--bg:#0c0b10;--panel:#17161f;--panel2:#1e1c28;--line:#2a2836;--text:#ecebf0;--muted:#9a97ab;--c:#b48cff;--c2:#5bb8ff;--c3:#ffc247;--c4:#ff4d5e;--c5:#3ddc97}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(60vw 50vh at 10% -10%,#b48cff22,transparent 70%),radial-gradient(50vw 50vh at 100% 0%,#ff4d5e1c,transparent 70%)}
+  .wrap{max-width:1040px;margin:0 auto;padding:34px 18px 60px}
+  a.back{color:var(--muted);text-decoration:none;font-weight:500;font-size:.95rem}
+  a.back:hover{color:var(--text)}
+  h1{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:clamp(3rem,11vw,6rem);line-height:.9;margin:18px 0 8px;text-transform:uppercase;letter-spacing:.01em}
+  h1 span{background:linear-gradient(100deg,#b48cff,#ff4d5e);-webkit-background-clip:text;background-clip:text;color:transparent}
+  p.sub{color:var(--muted);margin:0 0 20px;font-size:1.05rem}
+  h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:2rem;letter-spacing:.03em;line-height:1;margin:34px 0 14px;text-transform:uppercase}
+  h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:22px 0 10px;font-weight:600}
+
+  nav.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 18px;margin:0 -18px 6px;background:linear-gradient(#0c0b10f2 70%,#0c0b1000);scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs a{flex:none;text-decoration:none;color:var(--muted);font-weight:600;font-size:.92rem;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+  nav.tabs a.on{color:#0c0b10;background:var(--c);border-color:var(--c)}
+  section{display:none;animation:fade .25s ease}
+  section.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:16px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+  .stat b{display:block;font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:2.6rem;line-height:1}
+  .stat small{font-size:1.2rem;color:var(--muted)}
+  .stat span{color:var(--muted);font-size:.86rem}
+
+  /* poster tiles */
+  .row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+  .poster{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;cursor:pointer;flex:none;width:130px;border:1px solid #ffffff14;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;text-align:left;color:#fff;font:inherit;transition:transform .15s,box-shadow .15s}
+  .grid .poster{width:auto}
+  .poster:hover{transform:translateY(-3px);box-shadow:0 12px 30px #0008}
+  .poster .emo{position:absolute;top:8px;left:10px;font-size:1.4rem;opacity:.95}
+  .poster .badge{position:absolute;top:8px;right:8px;font-size:.66rem;font-weight:800;letter-spacing:.04em;background:#000a;padding:2px 7px;border-radius:99px}
+  .poster .t{font-family:"Bebas Neue",Impact,sans-serif;font-size:1.45rem;line-height:.95;letter-spacing:.02em;text-shadow:0 2px 10px #0009;word-break:break-word}
+  .poster .s{font-size:.72rem;opacity:.85;margin-top:4px}
+  .poster::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,#0009);z-index:0}
+  .poster>*{position:relative;z-index:1}
+
+  .prog{margin:10px 0 14px}
+  .prog .top{display:flex;justify-content:space-between;font-weight:600;font-size:.92rem;margin-bottom:6px}
+  .prog .top span:last-child{color:var(--muted);font-weight:500}
+  .bar{height:10px;background:#ffffff12;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.two{grid-template-columns:1fr}}
+
+  .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .controls input,.controls select{font:500 .95rem Inter,sans-serif;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;outline:none}
+  .controls input{flex:1 1 200px}
+  .controls input:focus,.controls select:focus{border-color:var(--c)}
+  .pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .pill{font:600 .85rem Inter,sans-serif;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
+  .pill.on{background:var(--c);border-color:var(--c);color:#0c0b10}
+  .count{color:var(--muted);font-size:.88rem}
+
+  /* diary */
+  .month{font-family:"Bebas Neue",Impact,sans-serif;font-size:1.6rem;letter-spacing:.03em;margin:26px 0 8px;color:var(--muted)}
+  .entry{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px;cursor:pointer;transition:border-color .15s}
+  .entry:hover{border-color:var(--c)}
+  .entry .d{font-family:"Bebas Neue",Impact,sans-serif;font-size:1.7rem;line-height:1;text-align:center}
+  .entry .d small{display:block;font-family:Inter,sans-serif;font-size:.65rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+  .entry .n{font-weight:600;line-height:1.25}
+  .entry .m{color:var(--muted);font-size:.82rem}
+  .entry .g{font-size:1.3rem}
+
+  /* heatmap */
+  .heat{display:grid;grid-template-columns:44px repeat(12,1fr);gap:4px;font-size:.72rem;color:var(--muted)}
+  .heat .c{aspect-ratio:1;border-radius:5px;background:#ffffff0d;display:flex;align-items:center;justify-content:center;color:#0c0b10;font-weight:700;cursor:default}
+  .heat .y{display:flex;align-items:center;font-weight:600}
+  .heat .h{text-align:center}
+  .yearbars{display:flex;align-items:flex-end;gap:8px;height:190px;padding-top:20px}
+  .yearbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .yearbars i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:var(--c);height:0;transition:height 1s cubic-bezier(.2,.8,.2,1);position:relative}
+  .yearbars b{font-size:.85rem}
+  .yearbars span{color:var(--muted);font-size:.78rem}
+  .rank{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .rank:last-child{border:0}
+  .rank .i{font-family:"Bebas Neue",Impact,sans-serif;font-size:1.5rem;color:var(--muted)}
+  .rank .v{color:var(--muted);font-size:.88rem}
+
+  /* show sheet */
+  .sheet-bg{position:fixed;inset:0;background:#000b;z-index:20;display:none;align-items:flex-end;justify-content:center}
+  .sheet-bg.on{display:flex}
+  .sheet{width:100%;max-width:640px;max-height:85vh;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:20px;animation:up .25s ease}
+  @media(min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:22px}}
+  @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  .sheet .head{display:flex;gap:16px;align-items:flex-end}
+  .sheet .head .poster{width:110px;cursor:default}
+  .sheet .head .poster:hover{transform:none;box-shadow:none}
+  .sheet .nm{font-family:"Bebas Neue",Impact,sans-serif;font-size:2.3rem;line-height:.95}
+  .sheet .meta{color:var(--muted);font-size:.9rem;margin-top:6px}
+  .sheet .x{float:right;background:none;border:0;color:var(--muted);font-size:1.6rem;cursor:pointer;line-height:1}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .tag{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:99px;background:#ffffff12}
+  .tl{margin-top:16px;border-left:2px solid var(--line);padding-left:14px}
+  .tl div{position:relative;padding:5px 0}
+  .tl div::before{content:"";position:absolute;left:-20px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--c)}
+  .tl b{font-weight:600}.tl span{color:var(--muted);font-size:.85rem;margin-left:8px}
+  .note{color:var(--muted);font-size:.82rem;margin-top:10px}
+  footer{color:var(--muted);font-size:.85rem;margin-top:48px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← Carl's Stats</a>
+  <h1>TV <span>Stats</span></h1>
+  <p class="sub">Every show I've watched, from my <a href="https://www.serializd.com/user/MrHorse1982/profile" style="color:var(--c)">Serializd</a> diary.</p>
+
+  <nav class="tabs" id="tabs">
+    <a href="#overview" data-t="overview">Overview</a>
+    <a href="#shows" data-t="shows">Shows</a>
+    <a href="#diary" data-t="diary">Diary</a>
+    <a href="#stats" data-t="stats">Stats</a>
+    <a href="#genres" data-t="genres">Genres</a>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <section id="t-overview">
+    <div class="stats" id="stats"></div>
+    <h2>Favourite shows</h2>
+    <div class="row" id="favs"></div>
+    <h2>Currently watching</h2>
+    <div class="row" id="now"></div>
+    <h2>Recently finished</h2>
+    <div class="row" id="recent"></div>
+    <h2>Fun facts</h2>
+    <div class="stats" id="facts"></div>
+  </section>
+
+  <!-- SHOWS -->
+  <section id="t-shows">
+    <div class="controls">
+      <input id="q" type="search" placeholder="Search shows…" autocomplete="off">
+      <select id="sort">
+        <option value="recent">Recently watched</option>
+        <option value="az">A–Z</option>
+        <option value="most">Most seasons logged</option>
+        <option value="first">First watched</option>
+      </select>
+    </div>
+    <div class="pills" id="gfilter"></div>
+    <p class="count" id="scount"></p>
+    <div class="grid" id="sgrid"></div>
+  </section>
+
+  <!-- DIARY -->
+  <section id="t-diary">
+    <div class="pills" id="yfilter"></div>
+    <p class="count" id="dcount"></p>
+    <div id="dlist"></div>
+  </section>
+
+  <!-- STATS -->
+  <section id="t-stats">
+    <div class="card">
+      <h3 style="margin-top:0">Seasons finished per year</h3>
+      <div class="yearbars" id="years"></div>
+      <p class="note">2019–2022 are the AEW seasons I logged afterwards.</p>
+    </div>
+    <h2>Month by month</h2>
+    <div class="card"><div class="heat" id="heat"></div></div>
+    <div class="two" style="margin-top:16px">
+      <div class="card"><h3 style="margin-top:0">Most seasons logged</h3><div id="top"></div></div>
+      <div class="card"><h3 style="margin-top:0">Biggest binges</h3><div id="binges"></div></div>
+    </div>
+    <h2>Format</h2>
+    <div class="card" id="formats"></div>
+  </section>
+
+  <!-- GENRES -->
+  <section id="t-genres">
+    <div class="card" id="gbars"></div>
+    <div id="glists"></div>
+  </section>
+
+  <footer>Data from Serializd · carlfootballhistory.github.io/tv</footer>
+</div>
+
+<div class="sheet-bg" id="sheetbg"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* =====================================================================
+   DATA — from Serializd (profile, shows and diary).
+   To add a show: add it to SHOWS. To log a season: add a line to DIARY
+   as  date|show|season  (show name must match SHOWS exactly).
+   ===================================================================== */
+const PROFILE = { time: "3m 13d 4h", hours: 3*30*24 + 13*24 + 4, episodes: 2394, shows: 66, seasons: 162, ratings: 140, joined: "Sep 2023", user: "MrHorse1982" };
+
+const GENRES = {
+  "Wrestling":   {emo:"🤼", col:["#c0182b","#3a0710"]},
+  "Drama":       {emo:"🎭", col:["#4b3bb5","#140f33"]},
+  "Comedy":      {emo:"😂", col:["#e0861a","#3b1d02"]},
+  "Reality":     {emo:"🏆", col:["#0f9d8a","#06302a"]},
+  "Documentary": {emo:"🎥", col:["#5a6573","#15191e"]},
+  "Football":    {emo:"⚽", col:["#1f8f3a","#072611"]},
+  "Animation":   {emo:"🎨", col:["#d6358e","#3a0a25"]},
+};
+
+// n: name · g: genre · fav: favourite · now: currently watching
+const SHOWS = [
+  {n:"Raw",g:"Wrestling",fav:1},
+  {n:"WWE Friday Night SmackDown",g:"Wrestling",fav:2},
+  {n:"AEW Dynamite",g:"Wrestling",fav:3},
+  {n:"AEW Collision",g:"Wrestling",fav:4,now:5},
+  {n:"Byker Grove",g:"Drama",fav:5},
+  {n:"Extras",g:"Comedy",now:1,watchingOnly:true},
+  {n:"Virgin Island",g:"Reality",now:2},
+  {n:"Beef",g:"Drama",now:3,watchingOnly:true},
+  {n:"Slow Horses",g:"Drama",now:4},
+  {n:"AEW Rampage",g:"Wrestling"},
+  {n:"WWE: Unreal",g:"Wrestling"},
+  {n:"Mr. McMahon",g:"Wrestling"},
+  {n:"Hulk Hogan: Real American",g:"Wrestling"},
+  {n:"Wrestlers",g:"Wrestling"},
+  {n:"Monster: The Lizzie Borden Story",g:"Drama"},
+  {n:"Monster: The Ed Gein Story",g:"Drama"},
+  {n:"East of Eden",g:"Drama"},
+  {n:"Below",g:"Drama"},
+  {n:"The Gentlemen",g:"Drama"},
+  {n:"Peaky Blinders",g:"Drama"},
+  {n:"Euphoria",g:"Drama"},
+  {n:"Maid",g:"Drama"},
+  {n:"Wednesday",g:"Drama"},
+  {n:"Squid Game",g:"Drama"},
+  {n:"Adolescence",g:"Drama"},
+  {n:"Years and Years",g:"Drama"},
+  {n:"Black Mirror",g:"Drama"},
+  {n:"White Lines",g:"Drama"},
+  {n:"Narcos",g:"Drama"},
+  {n:"Baby Reindeer",g:"Drama"},
+  {n:"Inventing Anna",g:"Drama"},
+  {n:"The Queen's Gambit",g:"Drama"},
+  {n:"Brassic",g:"Comedy"},
+  {n:"Amandaland",g:"Comedy"},
+  {n:"Motherland",g:"Comedy"},
+  {n:"Bad Thoughts",g:"Comedy"},
+  {n:"Mr Bigstuff",g:"Comedy"},
+  {n:"The Amazing Digital Circus",g:"Animation"},
+  {n:"Exploding Kittens",g:"Animation"},
+  {n:"The Arena",g:"Reality"},
+  {n:"Physical: 100",g:"Reality"},
+  {n:"Physical 100: Italy",g:"Reality"},
+  {n:"Physical 100: Mexico",g:"Reality"},
+  {n:"Physical: Asia",g:"Reality"},
+  {n:"Physical: Welcome to Mongolia",g:"Reality"},
+  {n:"Final Draft",g:"Reality"},
+  {n:"Squid Game: The Challenge",g:"Reality"},
+  {n:"The Apprentice",g:"Reality"},
+  {n:"Sort Your Life Out",g:"Reality"},
+  {n:"Love on the Spectrum",g:"Reality"},
+  {n:"Tiny House Nation",g:"Reality"},
+  {n:"King of Collectibles: The Goldin Touch",g:"Reality"},
+  {n:"Gordon Ramsay's Food Stars",g:"Reality"},
+  {n:"Unlocked: A Jail Experiment",g:"Reality"},
+  {n:"Adam Richman Eats Britain",g:"Reality"},
+  {n:"Down to Earth with Zac Efron",g:"Documentary"},
+  {n:"Victoria Beckham",g:"Documentary"},
+  {n:"Joe Lycett's United States of Birmingham",g:"Documentary"},
+  {n:"Wise Guy: David Chase and The Sopranos",g:"Documentary"},
+  {n:"Big Vape: The Rise and Fall of Juul",g:"Documentary"},
+  {n:"Trainwreck: Woodstock '99",g:"Documentary"},
+  {n:"Waco: American Apocalypse",g:"Documentary"},
+  {n:"Welcome to Wrexham",g:"Football"},
+  {n:"MOURINHO",g:"Football"},
+  {n:"Mission to Burnley",g:"Football"},
+  {n:"Football Cops",g:"Football"},
+  {n:"Adam Richman Eats Football",g:"Football"},
+  {n:"Beckham",g:"Football"},
+];
+
+const DIARY = `
+2026-12-04|Monster: The Lizzie Borden Story|Miniseries
+2026-10-29|The Arena|Season 1
+2026-10-25|East of Eden|Limited Series
+2026-10-21|Below|Limited Series
+2026-10-11|Physical 100: Mexico|Season 1
+2026-10-02|Physical 100: Italy|Season 1
+2026-09-29|The Gentlemen|Season 2
+2026-09-13|Peaky Blinders|Series 6
+2026-09-07|MOURINHO|Season 1
+2026-09-06|Peaky Blinders|Series 5
+2026-09-01|Peaky Blinders|Series 4
+2026-08-24|WWE: Unreal|Season 3
+2026-08-20|Peaky Blinders|Series 3
+2026-08-13|Peaky Blinders|Series 2
+2026-08-09|The Amazing Digital Circus|Season 1
+2026-08-05|Peaky Blinders|Series 1
+2026-07-04|Welcome to Wrexham|Season 5
+2026-07-02|Euphoria|Season 1
+2026-06-14|King of Collectibles: The Goldin Touch|Season 1
+2026-06-12|Euphoria|Season 3
+2026-06-05|Euphoria|Season 2
+2026-06-01|King of Collectibles: The Goldin Touch|Season 3
+2026-05-25|Bad Thoughts|Season 2
+2026-05-12|Amandaland|Series 2
+2026-04-27|Hulk Hogan: Real American|Limited Series
+2026-04-23|Brassic|Season 7
+2026-04-22|Brassic|Season 6
+2026-04-19|Sort Your Life Out|Series 6
+2026-04-17|The Apprentice|Series 20
+2026-04-15|Brassic|Specials
+2026-04-15|Brassic|Season 5
+2026-04-10|Brassic|Season 4
+2026-04-09|Love on the Spectrum|Season 4
+2026-03-30|Amandaland|Specials
+2026-03-30|WWE: Unreal|Season 2
+2026-03-29|Amandaland|Series 1
+2026-01-24|AEW Dynamite|Season 7
+2026-01-08|Physical: Welcome to Mongolia|Season 1
+2025-12-31|AEW Collision|Season 3
+2025-12-30|Raw|2025
+2025-12-27|WWE Friday Night SmackDown|Season 27
+2025-12-26|Brassic|Season 3
+2025-12-11|Squid Game: The Challenge|Season 2
+2025-12-01|Brassic|Season 2
+2025-11-23|Physical: Asia|Season 1
+2025-11-16|Brassic|Season 1
+2025-11-12|Monster: The Ed Gein Story|Miniseries
+2025-10-22|Maid|Limited Series
+2025-10-18|Victoria Beckham|Season 1
+2025-09-26|Mr Bigstuff|Season 2
+2025-09-24|Byker Grove|Season 18
+2025-09-18|Slow Horses|Season 1
+2025-09-11|Bad Thoughts|Season 1
+2025-09-09|Wednesday|Season 2
+2025-08-25|Final Draft|Season 1
+2025-08-24|Virgin Island|Series 1
+2025-08-15|WWE: Unreal|Season 1
+2025-08-07|Motherland|Specials
+2025-08-06|Motherland|Series 3
+2025-07-27|Motherland|Series 2
+2025-07-22|Motherland|Series 1
+2025-07-14|Joe Lycett's United States of Birmingham|Limited Series
+2025-07-10|Welcome to Wrexham|Season 4
+2025-07-06|Squid Game|Season 3
+2025-06-08|Adolescence|Limited Series
+2025-05-20|Byker Grove|Season 17
+2025-05-02|Years and Years|Miniseries
+2025-04-24|Black Mirror|Season 7
+2025-04-21|The Apprentice|Season 19
+2025-04-20|Love on the Spectrum|Season 3
+2025-04-13|Love on the Spectrum|Season 2
+2025-04-02|Sort Your Life Out|Series 5
+2025-03-29|Love on the Spectrum|Season 1
+2025-03-18|Adam Richman Eats Football|Season 1
+2025-03-09|White Lines|Season 1
+2025-01-25|Narcos|Season 3
+2025-01-10|Squid Game|Season 2
+2025-01-09|Byker Grove|Season 16
+2025-01-02|AEW Rampage|Season 4
+2025-01-02|AEW Dynamite|Season 6
+2025-01-01|Narcos|Season 2
+2024-12-31|Raw|2024
+2024-12-30|AEW Collision|Season 2
+2024-12-28|WWE Friday Night SmackDown|Season 26
+2024-12-01|Narcos|Season 1
+2024-11-30|King of Collectibles: The Goldin Touch|Season 2
+2024-09-29|Exploding Kittens|Season 1
+2024-09-27|Mr. McMahon|Limited Series
+2024-09-26|Black Mirror|Season 3
+2024-09-25|Black Mirror|Season 4
+2024-09-22|Black Mirror|Season 5
+2024-09-19|Wise Guy: David Chase and The Sopranos|Miniseries
+2024-09-19|Gordon Ramsay's Food Stars|Ramsay vs. Vanderpump
+2024-09-18|Mission to Burnley|Season 2
+2024-08-30|Byker Grove|Season 15
+2024-08-05|Gordon Ramsay's Food Stars|Season 1
+2024-07-18|Mr Bigstuff|Season 1
+2024-07-06|Black Mirror|Season 2
+2024-06-30|Welcome to Wrexham|Season 3
+2024-06-27|Football Cops|Season 1
+2024-06-11|Byker Grove|Season 14
+2024-06-09|Tiny House Nation|Season 5
+2024-05-24|Unlocked: A Jail Experiment|Season 1
+2024-05-19|Squid Game: The Challenge|Season 1
+2024-05-16|Adam Richman Eats Britain|Season 1
+2024-05-04|Euphoria|Specials
+2024-05-04|Euphoria|Season 1
+2024-05-02|Baby Reindeer|Limited Series
+2024-04-28|Squid Game|Season 1
+2024-04-19|The Apprentice|Season 18
+2024-04-17|Byker Grove|Season 13
+2024-04-14|Physical: 100|Season 1
+2024-04-05|Physical: 100|Season 2
+2024-04-05|Sort Your Life Out|Series 4
+2024-04-04|The Gentlemen|Season 1
+2023-12-30|AEW Rampage|Season 3
+2023-12-30|WWE Friday Night SmackDown|Season 25
+2023-12-28|AEW Dynamite|Season 5
+2023-12-24|AEW Collision|Season 1
+2023-12-23|Waco: American Apocalypse|Limited Series
+2023-12-19|Raw|2023
+2023-11-27|Big Vape: The Rise and Fall of Juul|Limited Series
+2023-11-19|Beckham|Limited Series
+2023-11-15|Welcome to Wrexham|Season 2
+2023-11-14|Trainwreck: Woodstock '99|Season 1
+2023-11-09|Mission to Burnley|Season 1
+2023-11-06|Inventing Anna|Limited Series
+2023-10-29|Down to Earth with Zac Efron|Season 1
+2023-10-03|The Queen's Gambit|Limited Series
+2023-09-28|Wrestlers|Season 1
+2023-08-31|Wednesday|Season 1
+2023-07-31|Black Mirror|Season 1
+2023-07-23|Black Mirror|Season 6
+2022-12-31|AEW Dynamite|Season 4
+2022-12-31|AEW Rampage|Season 2
+2021-12-31|AEW Dynamite|Season 3
+2021-12-31|AEW Rampage|Season 1
+2020-12-31|AEW Dynamite|Season 2
+2019-12-31|AEW Dynamite|Season 1
+`.trim().split("\n").map(l => { const [d,n,s] = l.split("|"); return {d, date:new Date(d+"T12:00:00"), n, s}; });
+
+/* ===== helpers ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Math.round(n).toLocaleString("en-GB");
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONTHS_LONG = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const byName = Object.fromEntries(SHOWS.map(s => [s.n, s]));
+SHOWS.forEach(s => {
+  s.log = DIARY.filter(e => e.n === s.n).sort((a,b) => a.date - b.date);
+  s.first = s.log[0]?.date; s.last = s.log[s.log.length-1]?.date;
+});
+const unknown = [...new Set(DIARY.filter(e => !byName[e.n]).map(e => e.n))];
+if (unknown.length) console.warn("Diary shows missing from SHOWS:", unknown);
+const watched = SHOWS.filter(s => !s.watchingOnly);
+const growBars = root => setTimeout(() => { root.querySelectorAll(".bar i").forEach(b => b.style.width = b.dataset.w + "%"); root.querySelectorAll(".yearbars i").forEach(b => b.style.height = b.dataset.h + "%"); }, 60);
+const progBar = (label, right, pct, col) => `<div class="prog"><div class="top"><span>${label}</span><span>${right}</span></div><div class="bar"><i data-w="${pct}" style="background:${col}"></i></div></div>`;
+const statTiles = rows => rows.map(([n,l,col]) => `<div class="stat"><b style="color:${col}">${n}</b><span>${l}</span></div>`).join("");
+const short = n => n.replace(/^WWE Friday Night /,"").replace(/: The Goldin Touch$/,"").replace(/ with Zac Efron$/,"").replace(/: David Chase and The Sopranos$/,"").replace(/: The Rise and Fall of Juul$/,"");
+function poster(s, sub){
+  const G = GENRES[s.g] || GENRES.Drama;
+  const badge = s.now ? `<span class="badge" style="color:var(--c5)">WATCHING</span>` : s.fav ? `<span class="badge" style="color:var(--c3)">★ FAV</span>` : "";
+  return `<button class="poster" data-n="${esc(s.n)}" style="background:linear-gradient(160deg,${G.col[0]},${G.col[1]})"><span class="emo">${G.emo}</span>${badge}<div class="t">${esc(short(s.n))}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ""}</button>`;
+}
+document.addEventListener("click", e => { const p = e.target.closest("[data-n]"); if (p && !p.closest("#sheet")) openShow(p.dataset.n); });
+
+/* ===== overview ===== */
+const yearsActive = (Date.now() - new Date("2023-09-27")) / (365.25*864e5);
+$("#stats").innerHTML = statTiles([
+  [PROFILE.time, `watching TV — about ${fmt(PROFILE.hours)} hours`, "var(--c)"],
+  [fmt(PROFILE.episodes), "episodes watched", "var(--c4)"],
+  [PROFILE.shows, "shows watched", "var(--c2)"],
+  [PROFILE.seasons, "seasons", "var(--c3)"],
+  [PROFILE.ratings, "ratings given", "var(--c5)"],
+  [fmt(PROFILE.hours / (PROFILE.episodes)*60) + "<small> min</small>", "average episode", "#ff8fc7"],
+]);
+$("#favs").innerHTML = SHOWS.filter(s => s.fav).sort((a,b) => a.fav - b.fav).map(s => poster(s, `#${s.fav} favourite`)).join("");
+$("#now").innerHTML = SHOWS.filter(s => s.now).sort((a,b) => a.now - b.now).map(s => poster(s, "Watching now")).join("");
+const recent = [...DIARY].sort((a,b) => b.date - a.date).slice(0, 12);
+$("#recent").innerHTML = recent.map(e => poster(byName[e.n], `${e.s} · ${e.date.getDate()} ${MONTHS[e.date.getMonth()]} ${e.date.getFullYear()}`)).join("");
+
+/* fun facts */
+const recentLog = DIARY.filter(e => e.date >= new Date("2023-07-01"));
+const perMonth = {};
+recentLog.forEach(e => { const k = e.d.slice(0,7); perMonth[k] = (perMonth[k]||0) + 1; });
+const bestMonth = Object.entries(perMonth).sort((a,b) => b[1]-a[1])[0];
+const bm = bestMonth[0].split("-");
+const genreCount = Object.keys(GENRES).map(g => [g, watched.filter(s => s.g === g).length]).sort((a,b) => b[1]-a[1]);
+$("#facts").innerHTML = statTiles([
+  [fmt(PROFILE.hours/24), `days of TV — that's ${(PROFILE.hours/24/yearsActive).toFixed(0)} days a year since joining`, "var(--c)"],
+  [fmt(PROFILE.episodes / (yearsActive*52)), "episodes a week on average", "var(--c4)"],
+  [bestMonth[1], `seasons finished in ${MONTHS_LONG[+bm[1]-1]} ${bm[0]} — the busiest month`, "var(--c2)"],
+  [`${GENRES[genreCount[0][0]].emo} ${genreCount[0][1]}`, `${genreCount[0][0].toLowerCase()} shows — the top genre`, "var(--c3)"],
+]);
+
+/* ===== tabs ===== */
+let current = null;
+function showTab(t){
+  if (!document.getElementById("t-" + t)) t = "overview";
+  if (t === current) return;
+  current = t;
+  document.querySelectorAll("nav.tabs a").forEach(a => a.classList.toggle("on", a.dataset.t === t));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === "t-" + t));
+  const sec = document.getElementById("t-" + t);
+  sec.querySelectorAll(".bar i").forEach(b => b.style.width = 0);
+  sec.querySelectorAll(".yearbars i").forEach(b => b.style.height = 0);
+  growBars(sec);
+}
+addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+
+/* ===== shows ===== */
+let gf = "All";
+const gNames = Object.keys(GENRES).filter(g => watched.some(s => s.g === g));
+$("#gfilter").innerHTML = ["All", ...gNames].map(g => `<button class="pill${g === "All" ? " on" : ""}" data-g="${g}">${g === "All" ? "All" : GENRES[g].emo + " " + g} · ${g === "All" ? watched.length : watched.filter(s => s.g === g).length}</button>`).join("");
+$("#gfilter").onclick = e => { const b = e.target.closest(".pill"); if (!b) return; gf = b.dataset.g; document.querySelectorAll("#gfilter .pill").forEach(x => x.classList.toggle("on", x === b)); renderShows(); };
+$("#q").oninput = renderShows; $("#sort").onchange = renderShows;
+function renderShows(){
+  const q = $("#q").value.toLowerCase().trim(), srt = $("#sort").value;
+  const list = watched.filter(s => (gf === "All" || s.g === gf) && (!q || s.n.toLowerCase().includes(q)));
+  list.sort({ recent:(a,b)=>(b.last||0)-(a.last||0), az:(a,b)=>a.n.localeCompare(b.n), most:(a,b)=>b.log.length-a.log.length||a.n.localeCompare(b.n), first:(a,b)=>(a.first||0)-(b.first||0) }[srt]);
+  $("#scount").textContent = `${list.length} show${list.length === 1 ? "" : "s"} · tap one for its history`;
+  $("#sgrid").innerHTML = list.map(s => poster(s, `${s.log.length} season${s.log.length === 1 ? "" : "s"} logged`)).join("") || `<p class="count">No match.</p>`;
+}
+renderShows();
+
+/* ===== diary ===== */
+const years = [...new Set(DIARY.map(e => e.date.getFullYear()))].sort((a,b) => b-a);
+let yf = "All";
+$("#yfilter").innerHTML = ["All", ...years].map(y => `<button class="pill${y === "All" ? " on" : ""}" data-y="${y}">${y} · ${y === "All" ? DIARY.length : DIARY.filter(e => e.date.getFullYear() === y).length}</button>`).join("");
+$("#yfilter").onclick = e => { const b = e.target.closest(".pill"); if (!b) return; yf = b.dataset.y; document.querySelectorAll("#yfilter .pill").forEach(x => x.classList.toggle("on", x === b)); renderDiary(); };
+function renderDiary(){
+  const list = DIARY.filter(e => yf === "All" || e.date.getFullYear() === +yf).sort((a,b) => b.date - a.date);
+  $("#dcount").textContent = `${list.length} season${list.length === 1 ? "" : "s"} finished`;
+  let html = "", lastKey = "";
+  list.forEach(e => {
+    const key = e.d.slice(0,7);
+    if (key !== lastKey) { html += `<div class="month">${MONTHS_LONG[e.date.getMonth()]} ${e.date.getFullYear()}</div>`; lastKey = key; }
+    const s = byName[e.n] || {g:"Drama"};
+    html += `<div class="entry" data-n="${esc(e.n)}"><div class="d">${e.date.getDate()}<small>${MONTHS[e.date.getMonth()]}</small></div><div><div class="n">${esc(e.n)}</div><div class="m">${esc(e.s)}</div></div><div class="g">${GENRES[s.g].emo}</div></div>`;
+  });
+  $("#dlist").innerHTML = html;
+}
+renderDiary();
+
+/* ===== stats ===== */
+const yearCounts = [...years].reverse().map(y => [y, DIARY.filter(e => e.date.getFullYear() === y).length]);
+const maxY = Math.max(...yearCounts.map(y => y[1]));
+$("#years").innerHTML = yearCounts.map(([y,n]) => `<div><b>${n}</b><i data-h="${n/maxY*100}" style="${y < 2023 ? "background:#ffffff26" : ""}"></i><span>${y}</span></div>`).join("");
+
+const heatYears = years.filter(y => y >= 2023);
+const maxM = Math.max(...Object.values(perMonth));
+$("#heat").innerHTML = `<div></div>${MONTHS.map(m => `<div class="h">${m[0]}</div>`).join("")}` + heatYears.map(y => `<div class="y">${y}</div>` + MONTHS.map((m,i) => {
+  const k = `${y}-${String(i+1).padStart(2,"0")}`, n = perMonth[k] || 0;
+  const a = n ? .25 + .75 * n / maxM : 0;
+  return `<div class="c" title="${m} ${y}: ${n} season${n === 1 ? "" : "s"}" style="${n ? `background:rgba(180,140,255,${a.toFixed(2)})` : ""}">${n || ""}</div>`;
+}).join("")).join("");
+
+const topShows = [...watched].sort((a,b) => b.log.length - a.log.length || a.n.localeCompare(b.n)).slice(0, 10);
+$("#top").innerHTML = topShows.map((s,i) => `<div class="rank" data-n="${esc(s.n)}"><span class="i">${i+1}</span><span>${GENRES[s.g].emo} ${esc(s.n)}</span><span class="v">${s.log.length}</span></div>`).join("");
+
+// binges: most seasons of one show finished within 31 days (ignores the year-end AEW back-logging)
+const binges = watched.map(s => {
+  const l = s.log.filter(e => e.date >= new Date("2023-07-01"));
+  let best = {n:0};
+  for (let i = 0; i < l.length; i++) { let j = i; while (j + 1 < l.length && (l[j+1].date - l[i].date) / 864e5 <= 31) j++; if (j - i + 1 > best.n) best = {n:j-i+1, from:l[i].date, to:l[j].date}; }
+  return {s, ...best};
+}).filter(b => b.n >= 3).sort((a,b) => b.n - a.n || (a.to-a.from) - (b.to-b.from)).slice(0, 8);
+$("#binges").innerHTML = binges.map((b,i) => { const days = Math.round((b.to - b.from)/864e5) + 1; return `<div class="rank" data-n="${esc(b.s.n)}"><span class="i">${i+1}</span><span>${GENRES[b.s.g].emo} ${esc(b.s.n)}<br><span class="v">${MONTHS[b.from.getMonth()]} ${b.from.getFullYear()}</span></span><span class="v">${b.n} in ${days} days</span></div>`; }).join("") || `<p class="count">No binges yet.</p>`;
+
+const fmtOf = e => /mini|limited/i.test(e.s) ? "Miniseries & limited series" : /special|vs\./i.test(e.s) ? "Specials" : /^\d{4}$/.test(e.s) ? "Yearly wrestling seasons" : "Regular seasons";
+const fc = {}; DIARY.forEach(e => { const k = fmtOf(e); fc[k] = (fc[k]||0) + 1; });
+const fcols = ["var(--c)","var(--c2)","var(--c3)","var(--c4)"];
+$("#formats").innerHTML = Object.entries(fc).sort((a,b) => b[1]-a[1]).map(([k,n],i) => progBar(k, `${n} · ${Math.round(n/DIARY.length*100)}%`, n/DIARY.length*100, fcols[i % 4])).join("");
+
+/* ===== genres ===== */
+const gcols = g => GENRES[g].col[0];
+$("#gbars").innerHTML = `<h3 style="margin-top:0">Shows by genre</h3>` + genreCount.filter(g => g[1]).map(([g,n]) => {
+  const seasons = DIARY.filter(e => byName[e.n]?.g === g).length;
+  return progBar(`${GENRES[g].emo} ${g}`, `${n} shows · ${seasons} seasons`, n / genreCount[0][1] * 100, gcols(g));
+}).join("") + `<p class="note">Genres are my own rough grouping.</p>`;
+$("#glists").innerHTML = genreCount.filter(g => g[1]).map(([g]) => `<h2>${GENRES[g].emo} ${g}</h2><div class="row">${watched.filter(s => s.g === g).sort((a,b) => (b.last||0)-(a.last||0)).map(s => poster(s, `${s.log.length} season${s.log.length === 1 ? "" : "s"}`)).join("")}</div>`).join("");
+
+/* ===== show sheet ===== */
+function openShow(name){
+  const s = byName[name]; if (!s) return;
+  const span = s.first && s.last && s.log.length > 1 ? Math.round((s.last - s.first) / 864e5) : 0;
+  const d = x => `${x.getDate()} ${MONTHS[x.getMonth()]} ${x.getFullYear()}`;
+  $("#sheet").innerHTML = `<button class="x" aria-label="Close">×</button>
+    <div class="head">${poster(s)}<div><div class="nm">${esc(s.n)}</div>
+      <div class="tags"><span class="tag">${GENRES[s.g].emo} ${s.g}</span>${s.fav ? `<span class="tag" style="color:var(--c3)">★ Favourite #${s.fav}</span>` : ""}${s.now ? `<span class="tag" style="color:var(--c5)">▶ Watching now</span>` : ""}</div>
+      <div class="meta">${s.log.length ? `${s.log.length} season${s.log.length === 1 ? "" : "s"} logged · first ${d(s.first)}${span ? ` · over ${span > 400 ? (span/365.25).toFixed(1) + " years" : span + " days"}` : ""}` : "Not finished a season yet"}</div></div></div>
+    ${s.log.length ? `<div class="tl">${[...s.log].reverse().map(e => `<div><b>${esc(e.s)}</b><span>${d(e.date)}</span></div>`).join("")}</div>` : ""}`;
+  $("#sheetbg").classList.add("on");
+}
+$("#sheetbg").onclick = e => { if (e.target.id === "sheetbg" || e.target.closest(".x")) $("#sheetbg").classList.remove("on"); };
+addEventListener("keydown", e => { if (e.key === "Escape") $("#sheetbg").classList.remove("on"); });
+
+showTab(location.hash.slice(1) || "overview");
+</script>
+</body>
+</html>
