@@ -47,6 +47,8 @@
   .poster .t{font-family:"Bebas Neue",Impact,sans-serif;font-size:1.45rem;line-height:.95;letter-spacing:.02em;text-shadow:0 2px 10px #0009;word-break:break-word}
   .poster .s{font-size:.72rem;opacity:.85;margin-top:4px}
   .poster::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,#0009);z-index:0}
+  .poster.img::after{background:linear-gradient(transparent 70%,#000c)}
+  .poster.img .s{font-weight:600}
   .poster>*{position:relative;z-index:1}
 
   .prog{margin:10px 0 14px}
@@ -68,13 +70,14 @@
 
   /* diary */
   .month{font-family:"Bebas Neue",Impact,sans-serif;font-size:1.6rem;letter-spacing:.03em;margin:26px 0 8px;color:var(--muted)}
-  .entry{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px;cursor:pointer;transition:border-color .15s}
+  .entry{display:grid;grid-template-columns:54px 40px 1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px;cursor:pointer;transition:border-color .15s}
   .entry:hover{border-color:var(--c)}
   .entry .d{font-family:"Bebas Neue",Impact,sans-serif;font-size:1.7rem;line-height:1;text-align:center}
   .entry .d small{display:block;font-family:Inter,sans-serif;font-size:.65rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
   .entry .n{font-weight:600;line-height:1.25}
   .entry .m{color:var(--muted);font-size:.82rem}
   .entry .g{font-size:1.3rem}
+  .entry img{width:40px;height:60px;object-fit:cover;border-radius:5px;display:block}
 
   /* heatmap */
   .heat{display:grid;grid-template-columns:44px repeat(12,1fr);gap:4px;font-size:.72rem;color:var(--muted)}
@@ -108,6 +111,9 @@
   .tl{margin-top:16px;border-left:2px solid var(--line);padding-left:14px}
   .tl div{position:relative;padding:5px 0}
   .tl div::before{content:"";position:absolute;left:-20px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--c)}
+  .tl .tli{display:flex;align-items:center;gap:10px}
+  .tl .tli img{width:32px;height:48px;object-fit:cover;border-radius:4px}
+  .tl div.tli::before{top:24px}
   .tl b{font-weight:600}.tl span{color:var(--muted);font-size:.85rem;margin-left:8px}
   .note{color:var(--muted);font-size:.82rem;margin-top:10px}
   footer{color:var(--muted);font-size:.85rem;margin-top:48px}
@@ -274,6 +280,11 @@ const SHOWS = [
   {n:"Big Vape: The Rise and Fall of Juul",g:"Documentary"},
   {n:"Trainwreck: Woodstock '99",g:"Documentary"},
   {n:"Waco: American Apocalypse",g:"Documentary"},
+  {n:"Kylie",g:"Documentary"},
+  {n:"aka Charlie Sheen",g:"Documentary"},
+  {n:"George Harrison: Living in the Material World",g:"Documentary"},
+  {n:"George Carlin's American Dream",g:"Documentary"},
+  {n:"The Third Day",g:"Drama"},
   {n:"Welcome to Wrexham",g:"Football"},
   {n:"MOURINHO",g:"Football"},
   {n:"Mission to Burnley",g:"Football"},
@@ -283,146 +294,150 @@ const SHOWS = [
 ];
 
 const DIARY = `
-2026-12-04|Monster: The Lizzie Borden Story|Miniseries
-2026-10-29|The Arena|Season 1
-2026-10-25|East of Eden|Limited Series
-2026-10-21|Below|Limited Series
-2026-10-11|Physical 100: Mexico|Season 1
-2026-10-02|Physical 100: Italy|Season 1
-2026-09-29|The Gentlemen|Season 2
-2026-09-13|Peaky Blinders|Series 6
-2026-09-07|MOURINHO|Season 1
-2026-09-06|Peaky Blinders|Series 5
-2026-09-01|Peaky Blinders|Series 4
-2026-08-24|WWE: Unreal|Season 3
-2026-08-20|Peaky Blinders|Series 3
-2026-08-13|Peaky Blinders|Series 2
-2026-08-09|The Amazing Digital Circus|Season 1
-2026-08-05|Peaky Blinders|Series 1
-2026-07-04|Welcome to Wrexham|Season 5
-2026-07-02|Euphoria|Season 1
-2026-06-14|King of Collectibles: The Goldin Touch|Season 1
-2026-06-12|Euphoria|Season 3
-2026-06-05|Euphoria|Season 2
-2026-06-01|King of Collectibles: The Goldin Touch|Season 3
-2026-05-25|Bad Thoughts|Season 2
-2026-05-12|Amandaland|Series 2
-2026-04-27|Hulk Hogan: Real American|Limited Series
-2026-04-23|Brassic|Season 7
-2026-04-22|Brassic|Season 6
-2026-04-19|Sort Your Life Out|Series 6
-2026-04-17|The Apprentice|Series 20
-2026-04-15|Brassic|Specials
-2026-04-15|Brassic|Season 5
-2026-04-10|Brassic|Season 4
-2026-04-09|Love on the Spectrum|Season 4
-2026-03-30|Amandaland|Specials
-2026-03-30|WWE: Unreal|Season 2
-2026-03-29|Amandaland|Series 1
-2026-01-24|AEW Dynamite|Season 7
-2026-01-08|Physical: Welcome to Mongolia|Season 1
-2025-12-31|AEW Collision|Season 3
-2025-12-30|Raw|2025
-2025-12-27|WWE Friday Night SmackDown|Season 27
-2025-12-26|Brassic|Season 3
-2025-12-11|Squid Game: The Challenge|Season 2
-2025-12-01|Brassic|Season 2
-2025-11-23|Physical: Asia|Season 1
-2025-11-16|Brassic|Season 1
-2025-11-12|Monster: The Ed Gein Story|Miniseries
-2025-10-22|Maid|Limited Series
-2025-10-18|Victoria Beckham|Season 1
-2025-09-26|Mr Bigstuff|Season 2
-2025-09-24|Byker Grove|Season 18
-2025-09-18|Slow Horses|Season 1
-2025-09-11|Bad Thoughts|Season 1
-2025-09-09|Wednesday|Season 2
-2025-08-25|Final Draft|Season 1
-2025-08-24|Virgin Island|Series 1
-2025-08-15|WWE: Unreal|Season 1
-2025-08-07|Motherland|Specials
-2025-08-06|Motherland|Series 3
-2025-07-27|Motherland|Series 2
-2025-07-22|Motherland|Series 1
-2025-07-14|Joe Lycett's United States of Birmingham|Limited Series
-2025-07-10|Welcome to Wrexham|Season 4
-2025-07-06|Squid Game|Season 3
-2025-06-08|Adolescence|Limited Series
-2025-05-20|Byker Grove|Season 17
-2025-05-02|Years and Years|Miniseries
-2025-04-24|Black Mirror|Season 7
-2025-04-21|The Apprentice|Season 19
-2025-04-20|Love on the Spectrum|Season 3
-2025-04-13|Love on the Spectrum|Season 2
-2025-04-02|Sort Your Life Out|Series 5
-2025-03-29|Love on the Spectrum|Season 1
-2025-03-18|Adam Richman Eats Football|Season 1
-2025-03-09|White Lines|Season 1
-2025-01-25|Narcos|Season 3
-2025-01-10|Squid Game|Season 2
-2025-01-09|Byker Grove|Season 16
-2025-01-02|AEW Rampage|Season 4
-2025-01-02|AEW Dynamite|Season 6
-2025-01-01|Narcos|Season 2
-2024-12-31|Raw|2024
-2024-12-30|AEW Collision|Season 2
-2024-12-28|WWE Friday Night SmackDown|Season 26
-2024-12-01|Narcos|Season 1
-2024-11-30|King of Collectibles: The Goldin Touch|Season 2
-2024-09-29|Exploding Kittens|Season 1
-2024-09-27|Mr. McMahon|Limited Series
-2024-09-26|Black Mirror|Season 3
-2024-09-25|Black Mirror|Season 4
-2024-09-22|Black Mirror|Season 5
-2024-09-19|Wise Guy: David Chase and The Sopranos|Miniseries
-2024-09-19|Gordon Ramsay's Food Stars|Ramsay vs. Vanderpump
-2024-09-18|Mission to Burnley|Season 2
-2024-08-30|Byker Grove|Season 15
-2024-08-05|Gordon Ramsay's Food Stars|Season 1
-2024-07-18|Mr Bigstuff|Season 1
-2024-07-06|Black Mirror|Season 2
-2024-06-30|Welcome to Wrexham|Season 3
-2024-06-27|Football Cops|Season 1
-2024-06-11|Byker Grove|Season 14
-2024-06-09|Tiny House Nation|Season 5
-2024-05-24|Unlocked: A Jail Experiment|Season 1
-2024-05-19|Squid Game: The Challenge|Season 1
-2024-05-16|Adam Richman Eats Britain|Season 1
-2024-05-04|Euphoria|Specials
-2024-05-04|Euphoria|Season 1
-2024-05-02|Baby Reindeer|Limited Series
-2024-04-28|Squid Game|Season 1
-2024-04-19|The Apprentice|Season 18
-2024-04-17|Byker Grove|Season 13
-2024-04-14|Physical: 100|Season 1
-2024-04-05|Physical: 100|Season 2
-2024-04-05|Sort Your Life Out|Series 4
-2024-04-04|The Gentlemen|Season 1
-2023-12-30|AEW Rampage|Season 3
-2023-12-30|WWE Friday Night SmackDown|Season 25
-2023-12-28|AEW Dynamite|Season 5
-2023-12-24|AEW Collision|Season 1
-2023-12-23|Waco: American Apocalypse|Limited Series
-2023-12-19|Raw|2023
-2023-11-27|Big Vape: The Rise and Fall of Juul|Limited Series
-2023-11-19|Beckham|Limited Series
-2023-11-15|Welcome to Wrexham|Season 2
-2023-11-14|Trainwreck: Woodstock '99|Season 1
-2023-11-09|Mission to Burnley|Season 1
-2023-11-06|Inventing Anna|Limited Series
-2023-10-29|Down to Earth with Zac Efron|Season 1
-2023-10-03|The Queen's Gambit|Limited Series
-2023-09-28|Wrestlers|Season 1
-2023-08-31|Wednesday|Season 1
-2023-07-31|Black Mirror|Season 1
-2023-07-23|Black Mirror|Season 6
-2022-12-31|AEW Dynamite|Season 4
-2022-12-31|AEW Rampage|Season 2
-2021-12-31|AEW Dynamite|Season 3
-2021-12-31|AEW Rampage|Season 1
-2020-12-31|AEW Dynamite|Season 2
-2019-12-31|AEW Dynamite|Season 1
-`.trim().split("\n").map(l => { const [d,n,s] = l.split("|"); return {d, date:new Date(d+"T12:00:00"), n, s}; });
+2026-12-04|Monster: The Lizzie Borden Story|Miniseries|monster-the-lizzie-borden-story--miniseries--2026-12-04.jpg
+2026-10-29|The Arena|Season 1|the-arena--season-1--2026-10-29.jpg
+2026-10-25|East of Eden|Limited Series|east-of-eden--limited-series--2026-10-25.jpg
+2026-10-21|Below|Limited Series|below--limited-series--2026-10-21.jpg
+2026-10-11|Physical 100: Mexico|Season 1|physical-100-mexico--season-1--2026-10-11.jpg
+2026-10-02|Physical 100: Italy|Season 1|physical-100-italy--season-1--2026-10-02.jpg
+2026-09-29|The Gentlemen|Season 2|the-gentlemen--season-2--2026-09-29.jpg
+2026-09-13|Peaky Blinders|Series 6|peaky-blinders--series-6--2026-09-13.jpg
+2026-09-07|MOURINHO|Season 1|mourinho--season-1--2026-09-07.jpg
+2026-09-06|Peaky Blinders|Series 5|peaky-blinders--series-5--2026-09-06.jpg
+2026-09-01|Peaky Blinders|Series 4|peaky-blinders--series-4--2026-09-01.jpg
+2026-08-24|WWE: Unreal|Season 3|wwe-unreal--season-3--2026-08-24.jpg
+2026-08-20|Peaky Blinders|Series 3|peaky-blinders--series-3--2026-08-20.jpg
+2026-08-13|Peaky Blinders|Series 2|peaky-blinders--series-2--2026-08-13.jpg
+2026-08-09|The Amazing Digital Circus|Season 1|the-amazing-digital-circus--season-1--2026-08-09.jpg
+2026-08-05|Peaky Blinders|Series 1|peaky-blinders--series-1--2026-08-05.jpg
+2026-07-04|Welcome to Wrexham|Season 5|welcome-to-wrexham--season-5--2026-07-04.jpg
+2026-06-14|King of Collectibles: The Goldin Touch|Season 1|king-of-collectibles-the-goldin-touch--season-1--2026-06-14.jpg
+2026-06-12|Euphoria|Season 3|euphoria--season-3--2026-06-12.jpg
+2026-06-05|Euphoria|Season 2|euphoria--season-2--2026-06-05.jpg
+2026-06-01|King of Collectibles: The Goldin Touch|Season 3|king-of-collectibles-the-goldin-touch--season-3--2026-06-01.jpg
+2026-05-25|Bad Thoughts|Season 2|bad-thoughts--season-2--2026-05-25.jpg
+2026-05-24|Kylie|Limited Series|kylie--limited-series--2026-05-24.jpg
+2026-05-12|Amandaland||amandaland--x--2026-05-12.jpg
+2026-04-27|Hulk Hogan: Real American|Limited Series|hulk-hogan-real-american--limited-series--2026-04-27.jpg
+2026-04-23|Brassic|Season 7|brassic--season-7--2026-04-23.jpg
+2026-04-22|Brassic|Season 6|brassic--season-6--2026-04-22.jpg
+2026-04-19|Sort Your Life Out|Series 6|sort-your-life-out--series-6--2026-04-19.jpg
+2026-04-17|The Apprentice|Series 20|the-apprentice--series-20--2026-04-17.jpg
+2026-04-15|Brassic|Specials|brassic--specials--2026-04-15.jpg
+2026-04-15|Brassic|Season 5|brassic--season-5--2026-04-15.jpg
+2026-04-10|Brassic|Season 4|brassic--season-4--2026-04-10.jpg
+2026-04-09|Love on the Spectrum|Season 4|love-on-the-spectrum--season-4--2026-04-09.jpg
+2026-03-30|Amandaland|Specials|amandaland--specials--2026-03-30.jpg
+2026-03-30|WWE: Unreal|Season 2|wwe-unreal--season-2--2026-03-30.jpg
+2026-03-29|Amandaland|Series 1|amandaland--series-1--2026-03-29.jpg
+2026-01-24|AEW Dynamite|Season 7|aew-dynamite--season-7--2026-01-24.jpg
+2026-01-08|Physical: Welcome to Mongolia|Season 1|physical-welcome-to-mongolia--season-1--2026-01-08.jpg
+2025-12-31|AEW Collision|Season 3|aew-collision--season-3--2025-12-31.jpg
+2025-12-30|Raw|2025|raw--2025--2025-12-30.jpg
+2025-12-27|WWE Friday Night SmackDown|Season 27|wwe-friday-night-smackdown--season-27--2025-12-27.jpg
+2025-12-26|Brassic|Season 3|brassic--season-3--2025-12-26.jpg
+2025-12-11|Squid Game: The Challenge|Season 2|squid-game-the-challenge--season-2--2025-12-11.jpg
+2025-12-01|Brassic|Season 2|brassic--season-2--2025-12-01.jpg
+2025-11-23|Physical: Asia|Season 1|physical-asia--season-1--2025-11-23.jpg
+2025-11-16|Brassic|Season 1|brassic--season-1--2025-11-16.jpg
+2025-11-12|Monster: The Ed Gein Story|Miniseries|monster-the-ed-gein-story--miniseries--2025-11-12.jpg
+2025-10-22|Maid|Limited Series|maid--limited-series--2025-10-22.jpg
+2025-10-18|Victoria Beckham|Season 1|victoria-beckham--season-1--2025-10-18.jpg
+2025-09-26|Mr Bigstuff|Season 2|mr-bigstuff--season-2--2025-09-26.jpg
+2025-09-24|Byker Grove|Season 18|byker-grove--season-18--2025-09-24.jpg
+2025-09-18|Slow Horses|Season 1|slow-horses--season-1--2025-09-18.jpg
+2025-09-14|aka Charlie Sheen|Miniseries|aka-charlie-sheen--miniseries--2025-09-14.jpg
+2025-09-11|Bad Thoughts|Season 1|bad-thoughts--season-1--2025-09-11.jpg
+2025-09-09|Wednesday|Season 2|wednesday--season-2--2025-09-09.jpg
+2025-08-25|Final Draft|Season 1|final-draft--season-1--2025-08-25.jpg
+2025-08-24|Virgin Island|Series 1|virgin-island--series-1--2025-08-24.jpg
+2025-08-15|WWE: Unreal|Season 1|wwe-unreal--season-1--2025-08-15.jpg
+2025-08-07|Motherland|Specials|motherland--specials--2025-08-07.jpg
+2025-08-06|Motherland|Series 3|motherland--series-3--2025-08-06.jpg
+2025-07-27|Motherland|Series 2|motherland--series-2--2025-07-27.jpg
+2025-07-22|Motherland|Series 1|motherland--series-1--2025-07-22.jpg
+2025-07-14|Joe Lycett's United States of Birmingham|Limited Series|joe-lycett-s-united-states-of-birmingham--limited-series--2025-07-14.jpg
+2025-07-10|Welcome to Wrexham|Season 4|welcome-to-wrexham--season-4--2025-07-10.jpg
+2025-07-06|Squid Game|Season 3|squid-game--season-3--2025-07-06.jpg
+2025-06-08|Adolescence|Limited Series|adolescence--limited-series--2025-06-08.jpg
+2025-05-20|Byker Grove|Season 17|byker-grove--season-17--2025-05-20.jpg
+2025-05-02|Years and Years|Miniseries|years-and-years--miniseries--2025-05-02.jpg
+2025-04-24|Black Mirror|Season 7|black-mirror--season-7--2025-04-24.jpg
+2025-04-21|The Apprentice|Season 19|the-apprentice--season-19--2025-04-21.jpg
+2025-04-20|Love on the Spectrum|Season 3|love-on-the-spectrum--season-3--2025-04-20.jpg
+2025-04-13|Love on the Spectrum|Season 2|love-on-the-spectrum--season-2--2025-04-13.jpg
+2025-04-02|Sort Your Life Out|Series 5|sort-your-life-out--series-5--2025-04-02.jpg
+2025-03-29|Love on the Spectrum|Season 1|love-on-the-spectrum--season-1--2025-03-29.jpg
+2025-03-18|Adam Richman Eats Football|Season 1|adam-richman-eats-football--season-1--2025-03-18.jpg
+2025-03-09|White Lines|Season 1|white-lines--season-1--2025-03-09.jpg
+2025-01-25|Narcos|Season 3|narcos--season-3--2025-01-25.jpg
+2025-01-10|Squid Game|Season 2|squid-game--season-2--2025-01-10.jpg
+2025-01-09|Byker Grove|Season 16|byker-grove--season-16--2025-01-09.jpg
+2025-01-02|AEW Rampage|Season 4|aew-rampage--season-4--2025-01-02.jpg
+2025-01-02|AEW Dynamite|Season 6|aew-dynamite--season-6--2025-01-02.jpg
+2025-01-01|Narcos|Season 2|narcos--season-2--2025-01-01.jpg
+2024-12-31|Raw|2024|raw--2024--2024-12-31.jpg
+2024-12-30|AEW Collision|Season 2|aew-collision--season-2--2024-12-30.jpg
+2024-12-28|WWE Friday Night SmackDown|Season 26|wwe-friday-night-smackdown--season-26--2024-12-28.jpg
+2024-12-01|Narcos|Season 1|narcos--season-1--2024-12-01.jpg
+2024-11-30|King of Collectibles: The Goldin Touch|Season 2|king-of-collectibles-the-goldin-touch--season-2--2024-11-30.jpg
+2024-09-29|Exploding Kittens|Season 1|exploding-kittens--season-1--2024-09-29.jpg
+2024-09-27|Mr. McMahon|Limited Series|mr-mcmahon--limited-series--2024-09-27.jpg
+2024-09-26|Black Mirror|Season 3|black-mirror--season-3--2024-09-26.jpg
+2024-09-25|Black Mirror|Season 4|black-mirror--season-4--2024-09-25.jpg
+2024-09-22|Black Mirror|Season 5|black-mirror--season-5--2024-09-22.jpg
+2024-09-19|Wise Guy: David Chase and The Sopranos|Miniseries|wise-guy-david-chase-and-the-sopranos--miniseries--2024-09-19.jpg
+2024-09-19|Gordon Ramsay's Food Stars|Ramsay vs. Vanderpump|gordon-ramsay-s-food-stars--ramsay-vs-vanderpump--2024-09-19.jpg
+2024-09-18|Mission to Burnley|Season 2|mission-to-burnley--season-2--2024-09-18.jpg
+2024-08-30|Byker Grove|Season 15|byker-grove--season-15--2024-08-30.jpg
+2024-08-05|Gordon Ramsay's Food Stars|Season 1|gordon-ramsay-s-food-stars--season-1--2024-08-05.jpg
+2024-07-18|Mr Bigstuff|Season 1|mr-bigstuff--season-1--2024-07-18.jpg
+2024-07-06|Black Mirror|Season 2|black-mirror--season-2--2024-07-06.jpg
+2024-06-30|Welcome to Wrexham|Season 3|welcome-to-wrexham--season-3--2024-06-30.jpg
+2024-06-27|Football Cops|Season 1|football-cops--season-1--2024-06-27.jpg
+2024-06-11|Byker Grove|Season 14|byker-grove--season-14--2024-06-11.jpg
+2024-06-09|Tiny House Nation|Season 5|tiny-house-nation--season-5--2024-06-09.jpg
+2024-05-24|Unlocked: A Jail Experiment|Season 1|unlocked-a-jail-experiment--season-1--2024-05-24.jpg
+2024-05-19|Squid Game: The Challenge||squid-game-the-challenge--x--2024-05-19.jpg
+2024-05-16|Adam Richman Eats Britain|Season 1|adam-richman-eats-britain--season-1--2024-05-16.jpg
+2024-05-04|Euphoria|Specials|euphoria--specials--2024-05-04.jpg
+2024-05-04|Euphoria|Season 1|euphoria--season-1--2024-05-04.jpg
+2024-05-02|Baby Reindeer|Limited Series|baby-reindeer--limited-series--2024-05-02.jpg
+2024-04-28|Squid Game|Season 1|squid-game--season-1--2024-04-28.jpg
+2024-04-19|The Apprentice|Season 18|the-apprentice--season-18--2024-04-19.jpg
+2024-04-17|Byker Grove|Season 13|byker-grove--season-13--2024-04-17.jpg
+2024-04-14|Physical: 100|Season 1|physical-100--season-1--2024-04-14.jpg
+2024-04-05|Physical: 100|Season 2|physical-100--season-2--2024-04-05.jpg
+2024-04-05|Sort Your Life Out|Series 4|sort-your-life-out--series-4--2024-04-05.jpg
+2024-04-04|The Gentlemen|Season 1|the-gentlemen--season-1--2024-04-04.jpg
+2023-12-30|AEW Rampage|Season 3|aew-rampage--season-3--2023-12-30.jpg
+2023-12-30|WWE Friday Night SmackDown|Season 25|wwe-friday-night-smackdown--season-25--2023-12-30.jpg
+2023-12-28|AEW Dynamite|Season 5|aew-dynamite--season-5--2023-12-28.jpg
+2023-12-24|AEW Collision|Season 1|aew-collision--season-1--2023-12-24.jpg
+2023-12-23|Waco: American Apocalypse|Limited Series|waco-american-apocalypse--limited-series--2023-12-23.jpg
+2023-12-19|Raw|2023|raw--2023--2023-12-19.jpg
+2023-11-27|Big Vape: The Rise and Fall of Juul|Limited Series|big-vape-the-rise-and-fall-of-juul--limited-series--2023-11-27.jpg
+2023-11-19|Beckham|Limited Series|beckham--limited-series--2023-11-19.jpg
+2023-11-17|George Harrison: Living in the Material World|Season 1|george-harrison-living-in-the-material-world--season-1--2023-11-17.jpg
+2023-11-15|Welcome to Wrexham|Season 2|welcome-to-wrexham--season-2--2023-11-15.jpg
+2023-11-14|Trainwreck: Woodstock '99|Season 1|trainwreck-woodstock-99--season-1--2023-11-14.jpg
+2023-11-09|Mission to Burnley|Season 1|mission-to-burnley--season-1--2023-11-09.jpg
+2023-11-06|Inventing Anna|Limited Series|inventing-anna--limited-series--2023-11-06.jpg
+2023-10-29|Down to Earth with Zac Efron||down-to-earth-with-zac-efron--x--2023-10-29.jpg
+2023-10-03|The Queen's Gambit|Limited Series|the-queen-s-gambit--limited-series--2023-10-03.jpg
+2023-09-28|Wrestlers|Season 1|wrestlers--season-1--2023-09-28.jpg
+2023-08-31|Wednesday|Season 1|wednesday--season-1--2023-08-31.jpg
+2023-07-31|Black Mirror|Season 1|black-mirror--season-1--2023-07-31.jpg
+2023-07-23|Black Mirror|Season 6|black-mirror--season-6--2023-07-23.jpg
+2023-05-01|The Third Day||the-third-day--x--2023-05-01.jpg
+2022-12-31|AEW Dynamite|Season 4|aew-dynamite--season-4--2022-12-31.jpg
+2022-12-31|AEW Rampage|Season 2|aew-rampage--season-2--2022-12-31.jpg
+2022-05-28|George Carlin's American Dream|Season 1|george-carlin-s-american-dream--season-1--2022-05-28.jpg
+2021-12-31|AEW Dynamite|Season 3|aew-dynamite--season-3--2021-12-31.jpg
+2021-12-31|AEW Rampage|Season 1|aew-rampage--season-1--2021-12-31.jpg
+2020-12-31|AEW Dynamite|Season 2|aew-dynamite--season-2--2020-12-31.jpg
+2019-12-31|AEW Dynamite|Season 1|aew-dynamite--season-1--2019-12-31.jpg
+`.trim().split("\n").map(l => { const [d,n,s,p] = l.split("|"); return {d, date:new Date(d+"T12:00:00"), n, s: s || "Watched", p}; });
 
 /* ===== helpers ===== */
 const $ = s => document.querySelector(s);
@@ -430,10 +445,12 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const fmt = n => Math.round(n).toLocaleString("en-GB");
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MONTHS_LONG = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const slugify = t => t.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const byName = Object.fromEntries(SHOWS.map(s => [s.n, s]));
 SHOWS.forEach(s => {
   s.log = DIARY.filter(e => e.n === s.n).sort((a,b) => a.date - b.date);
   s.first = s.log[0]?.date; s.last = s.log[s.log.length-1]?.date;
+  s.img = s.log.length ? s.log[s.log.length-1].p : (s.watchingOnly ? slugify(s.n) + "--now.jpg" : null);
 });
 const unknown = [...new Set(DIARY.filter(e => !byName[e.n]).map(e => e.n))];
 if (unknown.length) console.warn("Diary shows missing from SHOWS:", unknown);
@@ -442,9 +459,11 @@ const growBars = root => setTimeout(() => { root.querySelectorAll(".bar i").forE
 const progBar = (label, right, pct, col) => `<div class="prog"><div class="top"><span>${label}</span><span>${right}</span></div><div class="bar"><i data-w="${pct}" style="background:${col}"></i></div></div>`;
 const statTiles = rows => rows.map(([n,l,col]) => `<div class="stat"><b style="color:${col}">${n}</b><span>${l}</span></div>`).join("");
 const short = n => n.replace(/^WWE Friday Night /,"").replace(/: The Goldin Touch$/,"").replace(/ with Zac Efron$/,"").replace(/: David Chase and The Sopranos$/,"").replace(/: The Rise and Fall of Juul$/,"");
-function poster(s, sub){
+function poster(s, sub, img){
   const G = GENRES[s.g] || GENRES.Drama;
+  img = img || s.img;
   const badge = s.now ? `<span class="badge" style="color:var(--c5)">WATCHING</span>` : s.fav ? `<span class="badge" style="color:var(--c3)">★ FAV</span>` : "";
+  if (img) return `<button class="poster img" data-n="${esc(s.n)}" title="${esc(s.n)}" style="background:${G.col[1]} url('posters/${img}') center/cover no-repeat">${badge}${sub ? `<div class="s">${esc(sub)}</div>` : ""}</button>`;
   return `<button class="poster" data-n="${esc(s.n)}" style="background:linear-gradient(160deg,${G.col[0]},${G.col[1]})"><span class="emo">${G.emo}</span>${badge}<div class="t">${esc(short(s.n))}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ""}</button>`;
 }
 document.addEventListener("click", e => { const p = e.target.closest("[data-n]"); if (p && !p.closest("#sheet")) openShow(p.dataset.n); });
@@ -454,7 +473,7 @@ const yearsActive = (Date.now() - new Date("2023-09-27")) / (365.25*864e5);
 $("#stats").innerHTML = statTiles([
   [PROFILE.time, `watching TV — about ${fmt(PROFILE.hours)} hours`, "var(--c)"],
   [fmt(PROFILE.episodes), "episodes watched", "var(--c4)"],
-  [PROFILE.shows, "shows watched", "var(--c2)"],
+  [watched.length, "shows watched", "var(--c2)"],
   [PROFILE.seasons, "seasons", "var(--c3)"],
   [PROFILE.ratings, "ratings given", "var(--c5)"],
   [fmt(PROFILE.hours / (PROFILE.episodes)*60) + "<small> min</small>", "average episode", "#ff8fc7"],
@@ -462,7 +481,7 @@ $("#stats").innerHTML = statTiles([
 $("#favs").innerHTML = SHOWS.filter(s => s.fav).sort((a,b) => a.fav - b.fav).map(s => poster(s, `#${s.fav} favourite`)).join("");
 $("#now").innerHTML = SHOWS.filter(s => s.now).sort((a,b) => a.now - b.now).map(s => poster(s, "Watching now")).join("");
 const recent = [...DIARY].sort((a,b) => b.date - a.date).slice(0, 12);
-$("#recent").innerHTML = recent.map(e => poster(byName[e.n], `${e.s} · ${e.date.getDate()} ${MONTHS[e.date.getMonth()]} ${e.date.getFullYear()}`)).join("");
+$("#recent").innerHTML = recent.map(e => poster(byName[e.n], `${e.s} · ${e.date.getDate()} ${MONTHS[e.date.getMonth()]}`, e.p)).join("");
 
 /* fun facts */
 const recentLog = DIARY.filter(e => e.date >= new Date("2023-07-01"));
@@ -521,7 +540,7 @@ function renderDiary(){
     const key = e.d.slice(0,7);
     if (key !== lastKey) { html += `<div class="month">${MONTHS_LONG[e.date.getMonth()]} ${e.date.getFullYear()}</div>`; lastKey = key; }
     const s = byName[e.n] || {g:"Drama"};
-    html += `<div class="entry" data-n="${esc(e.n)}"><div class="d">${e.date.getDate()}<small>${MONTHS[e.date.getMonth()]}</small></div><div><div class="n">${esc(e.n)}</div><div class="m">${esc(e.s)}</div></div><div class="g">${GENRES[s.g].emo}</div></div>`;
+    html += `<div class="entry" data-n="${esc(e.n)}"><div class="d">${e.date.getDate()}<small>${MONTHS[e.date.getMonth()]}</small></div><img src="posters/${e.p}" alt="" loading="lazy"><div><div class="n">${esc(e.n)}</div><div class="m">${esc(e.s)}</div></div><div class="g">${GENRES[s.g].emo}</div></div>`;
   });
   $("#dlist").innerHTML = html;
 }
@@ -574,7 +593,7 @@ function openShow(name){
     <div class="head">${poster(s)}<div><div class="nm">${esc(s.n)}</div>
       <div class="tags"><span class="tag">${GENRES[s.g].emo} ${s.g}</span>${s.fav ? `<span class="tag" style="color:var(--c3)">★ Favourite #${s.fav}</span>` : ""}${s.now ? `<span class="tag" style="color:var(--c5)">▶ Watching now</span>` : ""}</div>
       <div class="meta">${s.log.length ? `${s.log.length} season${s.log.length === 1 ? "" : "s"} logged · first ${d(s.first)}${span ? ` · over ${span > 400 ? (span/365.25).toFixed(1) + " years" : span + " days"}` : ""}` : "Not finished a season yet"}</div></div></div>
-    ${s.log.length ? `<div class="tl">${[...s.log].reverse().map(e => `<div><b>${esc(e.s)}</b><span>${d(e.date)}</span></div>`).join("")}</div>` : ""}`;
+    ${s.log.length ? `<div class="tl">${[...s.log].reverse().map(e => `<div class="tli"><img src="posters/${e.p}" alt="" loading="lazy"><b>${esc(e.s)}</b><span>${d(e.date)}</span></div>`).join("")}</div>` : ""}`;
   $("#sheetbg").classList.add("on");
 }
 $("#sheetbg").onclick = e => { if (e.target.id === "sheetbg" || e.target.closest(".x")) $("#sheetbg").classList.remove("on"); };
