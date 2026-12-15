@@ -305,7 +305,8 @@ const MEETS = [
       {n:"Chris Jericho", what:"Signed copy of A Lion's Tale", photos:[["jericho-signed-book.jpg","A Lion's Tale, signed “To Carl! Y2J”"],["jericho-signing.jpg","Jericho at his signing table"]]},
       {n:"Christian", what:"Photo op & signed photo", photos:[["christian-photo.jpg","Me and Christian"],["christian-signed.jpg","Signed “To Carl, best wishes”"]]},
     ],
-    gallery:[["ftlow19-outsiders-qa.jpg","The Outsiders Q&A in the ring"],["ftlow19-qa-1.jpg","Q&A in the ring"],["ftlow19-qa-2.jpg","Q&A in the ring"],["ftlow19-floor.jpg","Around the convention floor"]] },
+    qa:["The Outsiders (Kevin Nash & Scott Hall)","Booker T","Ric Flair"],
+    gallery:[["ftlow19-outsiders-qa.jpg","The Outsiders — Kevin Nash & Scott Hall — Q&A"],["ftlow19-qa-1.jpg","Booker T Q&A in the ring"],["ftlow19-qa-2.jpg","Ric Flair Q&A in the ring"],["ftlow19-floor.jpg","Ric Flair on the convention floor"]] },
 ];
 
 /* WWE Hall of Fame inductions (up to the 2026 class) for people on these cards */
@@ -459,6 +460,7 @@ $("#meets").innerHTML = `<div class="tl">` + MEETS.slice().sort((a,b) => b.d - a
   <summary><span class="badge"><b>🤝</b><small>${mt.d.getFullYear()}</small></span><span><div class="nm">${esc(mt.name)}</div><div class="meta">${esc(mt.dateLabel || fmtDate(mt.d))} · ${esc(mt.venue)}, ${esc(mt.city)}</div><div class="meta">Met: ${mt.people.map(x => esc(x.n)).join(", ")}</div></span><span class="chev">▾</span></summary>
   <div class="body"><div class="hl"><span class="tag">${esc(mt.type)}</span><span class="tag">${mt.people.length} met</span></div><p class="how" style="margin:0 0 6px">${esc(mt.blurb)}</p>
   ${mt.people.map(x => { const p = PEOPLE[x.n]; return `<div class="m"><div class="n">🤝</div><div><div class="res"><span class="w">${pname(x.n)}</span>${HOF[x.n] ? ` <span class="tag t">🏛️ Hall of Famer</span>` : ""}</div><div class="how">${esc(x.what)}${p.apps.length ? ` · also seen wrestle ${p.apps.length}×` : ""}</div>${x.photos ? `<div class="thumbs">${x.photos.map(ph => thumb(ph)).join("")}</div>` : ""}</div></div>`; }).join("")}
+  ${mt.qa ? `<div class="seg">Q&amp;As watched</div><div class="res" style="margin-bottom:6px">🎤 ${mt.qa.map(q => PEOPLE[q] ? pname(q) : esc(q)).join(" · ")}</div>` : ""}
   ${mt.gallery ? `<div class="seg">Around the event</div><div class="thumbs">${mt.gallery.map(ph => thumb(ph)).join("")}</div>` : ""}</div></details></div>`).join("") + `</div>`;
 
 /* ===== tabs ===== */
@@ -477,6 +479,7 @@ function openPerson(n){
   const p = PEOPLE[n]; if (!p) return;
   $("#sheet").innerHTML = `<button class="x" aria-label="Close">×</button><div class="big">${esc(p.n)}</div>${HOF[p.n] ? `<div class="tag t" style="display:inline-block;margin-top:6px">🏛️ WWE Hall of Fame ${HOF[p.n].map(esc).join(", ")}</div>` : ""}
     ${p.met ? p.met.map(x => { const ph = (x.mt.people.find(y => y.n === p.n) || {}).photos; return `<div class="appear" style="border-color:#3ddc9740"><b style="color:var(--c5)">🤝 MET</b> <span class="how">${esc(x.what)}</span><br>${esc(x.mt.name)}<br><small>${esc(x.mt.dateLabel || fmtDate(x.mt.d))} · ${esc(x.mt.venue)}, ${esc(x.mt.city)}</small>${ph ? `<div class="thumbs">${ph.map(thumb).join("")}</div>` : ""}</div>`; }).join("") : ""}
+    ${MEETS.filter(mt => (mt.qa || []).includes(p.n)).map(mt => `<div class="appear"><b style="color:var(--c2)">🎤 Q&amp;A</b> ${esc(mt.name)}<br><small>${esc(mt.dateLabel || fmtDate(mt.d))} · ${esc(mt.venue)}, ${esc(mt.city)}</small>${(mt.gallery || []).filter(g => g[1].includes(p.n)).length ? `<div class="thumbs">${mt.gallery.filter(g => g[1].includes(p.n)).map(thumb).join("")}</div>` : ""}</div>`).join("")}
     ${p.apps.length ? "" : `<p class="how">Not seen in the ring yet.</p>`}<div class="rec" style="${p.apps.length ? "" : "display:none"}"><div><b>${p.apps.length}</b><span>seen</span></div><div><b style="color:var(--c5)">${p.w}</b><span>wins</span></div><div><b style="color:var(--c)">${p.l}</b><span>losses</span></div>${p.d ? `<div><b>${p.d}</b><span>draws / NC</span></div>` : ""}</div>
     ${p.apps.map(a => { const m = a.m; const opp = a.res === "W" ? (m.l || []) : a.res === "L" ? m.w : m.w.filter(x => x !== p.n);
       return `<div class="appear"><b style="color:${a.res === "W" ? "var(--c5)" : a.res === "L" ? "var(--c)" : "var(--muted)"}">${a.res === "W" ? "WON" : a.res === "L" ? "LOST" : "DRAW"}</b> ${m.s ? `<span class="how">${esc(m.s)}</span>` : ""}<br>vs ${opp.map(esc).join(", ") || "—"}<br><small>${esc(a.e.promo)} · ${fmtDate(a.e.d)} · ${esc(a.e.venue)}, ${esc(a.e.city)}</small></div>`; }).join("")}`;
