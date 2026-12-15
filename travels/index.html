@@ -6,6 +6,7 @@
 <title>Places I've Been · Carl's Stats</title>
 <meta name="description" content="Every country and US state I've been to.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/travels-32.png"><link rel="icon" type="image/png" sizes="64x64" href="/icons/travels-64.png"><link rel="apple-touch-icon" href="/icons/travels-180.png">
 <meta name="theme-color" content="#0c0b10">
 <style>
   :root{--bg:#0c0b10;--panel:#17161f;--panel2:#1e1c28;--line:#2a2836;--text:#ecebf0;--muted:#9a97ab;--c:#3ddc97;--c2:#5bb8ff;--c3:#ffc247;--c4:#ff4d5e;--land:#26242f}
@@ -24,6 +25,7 @@
   nav.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 18px;margin:0 -18px 6px;background:linear-gradient(#0c0b10f2 70%,#0c0b1000);scrollbar-width:none}
   nav.tabs::-webkit-scrollbar{display:none}
   nav.tabs a{flex:none;text-decoration:none;color:var(--muted);font-weight:600;font-size:.92rem;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+  nav.tabs .ti{margin-right:2px}
   nav.tabs a.on{color:#0c0b10;background:var(--c);border-color:var(--c)}
   section{display:none;animation:fade .25s ease}
   section.on{display:block}
@@ -145,12 +147,12 @@
   <p class="sub">Every country and US state I've set foot in.</p>
 
   <nav class="tabs" id="tabs">
-    <a href="#overview" data-t="overview">Overview</a>
-    <a href="#map" data-t="map">World Map</a>
-    <a href="#countries" data-t="countries">Countries</a>
-    <a href="#continents" data-t="continents">Continents</a>
-    <a href="#usa" data-t="usa">USA</a>
-    <a href="#togo" data-t="togo">Still To Go</a>
+    <a href="#overview" data-t="overview"><span class="ti">🌍</span> Overview</a>
+    <a href="#map" data-t="map"><span class="ti">🗺️</span> World Map</a>
+    <a href="#countries" data-t="countries"><span class="ti">🏳️</span> Countries</a>
+    <a href="#continents" data-t="continents"><span class="ti">🧭</span> Continents</a>
+    <a href="#usa" data-t="usa"><span class="ti">🇺🇸</span> USA</a>
+    <a href="#togo" data-t="togo"><span class="ti">🎯</span> Still To Go</a>
   </nav>
 
   <!-- OVERVIEW -->
