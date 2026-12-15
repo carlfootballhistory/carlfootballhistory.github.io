@@ -119,6 +119,14 @@
   #hof .bt{font-size:1.2rem}
   #hof .bm{font-size:.88rem}
   #hof .bd{font-size:.76rem}
+  .thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:8px;padding-bottom:4px}
+  .thumb{flex:none;width:130px;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);cursor:zoom-in;text-align:left;color:inherit;font:inherit}
+  .thumb img{display:block;width:100%;height:130px;object-fit:cover}
+  .thumb span{display:block;font-size:.72rem;color:var(--muted);padding:6px 8px;line-height:1.25}
+  .lb{position:fixed;inset:0;background:#000e;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+  .lb.on{display:flex}
+  .lb img{max-width:100%;max-height:82vh;border-radius:12px}
+  .lb p{color:#ddd;margin:12px 0 0;text-align:center}
   footer{color:var(--muted);font-size:.85rem;margin-top:48px}
 </style>
 </head>
@@ -180,6 +188,7 @@
 
   <footer>Results from Cagematch, WWE.com, UFC.com and show reports · mrhorse1982.github.io/wrestling</footer>
 </div>
+<div class="lb" id="lb" onclick="this.classList.remove('on')"><img alt=""><p></p></div>
 <div class="sheet-bg" id="sheetbg"><div class="sheet" id="sheet"></div></div>
 
 <script>
@@ -287,10 +296,16 @@ const EVENTS = [
 const MEETS = [
   { id:"regal20", date:"2020-01-11", name:"William Regal: A Night to Remember", venue:"Winter Gardens", city:"Blackpool", type:"Spoken-word show & meet and greet",
     blurb:"Regal's one-man show in his home town, the night before NXT UK TakeOver: Blackpool II.",
-    people:[{n:"William Regal", what:"Photo & autograph"}] },
+    people:[{n:"William Regal", what:"Photo with Regal", photos:[["regal-photo.jpg","Me and William Regal"]]}] },
   { id:"ftlow19", date:"2019-04-27", dateLabel:"27–28 Apr 2019", name:"For The Love Of Wrestling 2019", venue:"Exhibition Centre Liverpool", city:"Liverpool", type:"Wrestling convention",
     blurb:"The first For The Love Of Wrestling — and The Undertaker's first ever UK fan convention appearance.",
-    people:[{n:"The Undertaker", what:"Paid meet — photo / signed item"},{n:"Bret Hart", what:"Paid meet — photo / signed item"},{n:"Chris Jericho", what:"Paid meet — photo / signed item"},{n:"Christian", what:"Paid meet — photo / signed item"}] },
+    people:[
+      {n:"The Undertaker", what:"Photo op — signed", photos:[["undertaker-photo.jpg","Me and The Undertaker, signed 2019"]]},
+      {n:"Bret Hart", what:"Signed Hitman sunglasses", photos:[["bret-signed-glasses.jpg","Signed Hitman shades — “To Carl, Excellence of Execution”"],["bret-signing.jpg","Bret at his signing table"]]},
+      {n:"Chris Jericho", what:"Signed copy of A Lion's Tale", photos:[["jericho-signed-book.jpg","A Lion's Tale, signed “To Carl! Y2J”"],["jericho-signing.jpg","Jericho at his signing table"]]},
+      {n:"Christian", what:"Photo op & signed photo", photos:[["christian-photo.jpg","Me and Christian"],["christian-signed.jpg","Signed “To Carl, best wishes”"]]},
+    ],
+    gallery:[["ftlow19-outsiders-qa.jpg","The Outsiders Q&A in the ring"],["ftlow19-qa-1.jpg","Q&A in the ring"],["ftlow19-qa-2.jpg","Q&A in the ring"],["ftlow19-floor.jpg","Around the convention floor"]] },
 ];
 
 /* WWE Hall of Fame inductions (up to the 2026 class) for people on these cards */
@@ -430,6 +445,9 @@ $("#belts").innerHTML = titleMatches.slice().reverse().map(({e, m}) => `<div cla
   <div class="bd">${m.newChamp ? "<b style='color:var(--c5)'>New champion</b> · " : m.draw ? "Title stayed with " + esc(m.champ) + " · " : "Retained · "}${fmtDate(e.d)} · ${esc(e.venue)}</div></div>`).join("");
 
 /* ===== meet & greets ===== */
+const thumb = ([f, cap]) => `<button class="thumb" data-img="photos/${esc(f)}" data-cap="${esc(cap)}"><img src="photos/${esc(f)}" alt="${esc(cap)}" loading="lazy"><span>${esc(cap)}</span></button>`;
+document.addEventListener("click", e => { const t = e.target.closest(".thumb"); if (!t) return; e.stopPropagation();
+  $("#lb img").src = t.dataset.img; $("#lb p").textContent = t.dataset.cap; $("#lb").classList.add("on"); }, true);
 const metPeople = [...new Set(MEETS.flatMap(m => m.people.map(x => x.n)))];
 $("#mstats").innerHTML = [
   [MEETS.length, "events", "var(--c)"],
@@ -440,7 +458,8 @@ $("#mstats").innerHTML = [
 $("#meets").innerHTML = `<div class="tl">` + MEETS.slice().sort((a,b) => b.d - a.d).map(mt => `<div class="ev" style="--pc:#3ddc97;--pg:linear-gradient(150deg,#3ddc97,#0b3a26)"><details open>
   <summary><span class="badge"><b>🤝</b><small>${mt.d.getFullYear()}</small></span><span><div class="nm">${esc(mt.name)}</div><div class="meta">${esc(mt.dateLabel || fmtDate(mt.d))} · ${esc(mt.venue)}, ${esc(mt.city)}</div><div class="meta">Met: ${mt.people.map(x => esc(x.n)).join(", ")}</div></span><span class="chev">▾</span></summary>
   <div class="body"><div class="hl"><span class="tag">${esc(mt.type)}</span><span class="tag">${mt.people.length} met</span></div><p class="how" style="margin:0 0 6px">${esc(mt.blurb)}</p>
-  ${mt.people.map(x => { const p = PEOPLE[x.n]; return `<div class="m"><div class="n">🤝</div><div><div class="res"><span class="w">${pname(x.n)}</span>${HOF[x.n] ? ` <span class="tag t">🏛️ Hall of Famer</span>` : ""}</div><div class="how">${esc(x.what)}${p.apps.length ? ` · also seen wrestle ${p.apps.length}×` : ""}</div>${x.photo ? `<img src="photos/${esc(x.photo)}" alt="" loading="lazy" style="margin-top:8px;max-width:220px;width:100%;border-radius:10px">` : ""}</div></div>`; }).join("")}</div></details></div>`).join("") + `</div>`;
+  ${mt.people.map(x => { const p = PEOPLE[x.n]; return `<div class="m"><div class="n">🤝</div><div><div class="res"><span class="w">${pname(x.n)}</span>${HOF[x.n] ? ` <span class="tag t">🏛️ Hall of Famer</span>` : ""}</div><div class="how">${esc(x.what)}${p.apps.length ? ` · also seen wrestle ${p.apps.length}×` : ""}</div>${x.photos ? `<div class="thumbs">${x.photos.map(ph => thumb(ph)).join("")}</div>` : ""}</div></div>`; }).join("")}
+  ${mt.gallery ? `<div class="seg">Around the event</div><div class="thumbs">${mt.gallery.map(ph => thumb(ph)).join("")}</div>` : ""}</div></details></div>`).join("") + `</div>`;
 
 /* ===== tabs ===== */
 let current = null;
@@ -457,7 +476,7 @@ addEventListener("hashchange", () => showTab(location.hash.slice(1)));
 function openPerson(n){
   const p = PEOPLE[n]; if (!p) return;
   $("#sheet").innerHTML = `<button class="x" aria-label="Close">×</button><div class="big">${esc(p.n)}</div>${HOF[p.n] ? `<div class="tag t" style="display:inline-block;margin-top:6px">🏛️ WWE Hall of Fame ${HOF[p.n].map(esc).join(", ")}</div>` : ""}
-    ${p.met ? p.met.map(x => `<div class="appear" style="border-color:#3ddc9740"><b style="color:var(--c5)">🤝 MET</b> <span class="how">${esc(x.what)}</span><br>${esc(x.mt.name)}<br><small>${esc(x.mt.dateLabel || fmtDate(x.mt.d))} · ${esc(x.mt.venue)}, ${esc(x.mt.city)}</small></div>`).join("") : ""}
+    ${p.met ? p.met.map(x => { const ph = (x.mt.people.find(y => y.n === p.n) || {}).photos; return `<div class="appear" style="border-color:#3ddc9740"><b style="color:var(--c5)">🤝 MET</b> <span class="how">${esc(x.what)}</span><br>${esc(x.mt.name)}<br><small>${esc(x.mt.dateLabel || fmtDate(x.mt.d))} · ${esc(x.mt.venue)}, ${esc(x.mt.city)}</small>${ph ? `<div class="thumbs">${ph.map(thumb).join("")}</div>` : ""}</div>`; }).join("") : ""}
     ${p.apps.length ? "" : `<p class="how">Not seen in the ring yet.</p>`}<div class="rec" style="${p.apps.length ? "" : "display:none"}"><div><b>${p.apps.length}</b><span>seen</span></div><div><b style="color:var(--c5)">${p.w}</b><span>wins</span></div><div><b style="color:var(--c)">${p.l}</b><span>losses</span></div>${p.d ? `<div><b>${p.d}</b><span>draws / NC</span></div>` : ""}</div>
     ${p.apps.map(a => { const m = a.m; const opp = a.res === "W" ? (m.l || []) : a.res === "L" ? m.w : m.w.filter(x => x !== p.n);
       return `<div class="appear"><b style="color:${a.res === "W" ? "var(--c5)" : a.res === "L" ? "var(--c)" : "var(--muted)"}">${a.res === "W" ? "WON" : a.res === "L" ? "LOST" : "DRAW"}</b> ${m.s ? `<span class="how">${esc(m.s)}</span>` : ""}<br>vs ${opp.map(esc).join(", ") || "—"}<br><small>${esc(a.e.promo)} · ${fmtDate(a.e.d)} · ${esc(a.e.venue)}, ${esc(a.e.city)}</small></div>`; }).join("")}`;
