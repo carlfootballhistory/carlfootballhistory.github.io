@@ -114,6 +114,11 @@
   .sheet .appear{padding:10px 0;border-bottom:1px solid var(--line)}
   .sheet .appear:last-child{border:0}
   .sheet .appear small{color:var(--muted)}
+  #hof{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+  #hof .belt{padding:12px}
+  #hof .bt{font-size:1.2rem}
+  #hof .bm{font-size:.88rem}
+  #hof .bd{font-size:.76rem}
   footer{color:var(--muted);font-size:.85rem;margin-top:48px}
 </style>
 </head>
@@ -140,6 +145,9 @@
     <div class="people" id="topPeople"></div>
     <h2>Legends I've seen</h2>
     <div class="people" id="legends"></div>
+    <h2>🏛️ WWE Hall of Famers I've seen</h2>
+    <p class="sub" id="hofsub" style="margin-bottom:12px"></p>
+    <div class="belts" id="hof"></div>
   </section>
 
   <section id="t-shows">
@@ -266,6 +274,26 @@ const EVENTS = [
       {seg:"Main card", s:"Main event · Light heavyweight", w:["Jimi Manuwa"], l:["Corey Anderson"], r:"KO (left hook), round 1 (3:05)", main:1},
     ]},
 ];
+/* WWE Hall of Fame inductions (up to the 2026 class) for people on these cards */
+const HOF = {
+  "Ric Flair": ["2008", "2012 · Four Horsemen"],
+  "Shawn Michaels": ["2011", "2019 · D-Generation X"],
+  "Triple H": ["2019 · D-Generation X", "2025"],
+  "Road Dogg": ["2019 · D-Generation X"],
+  "Booker T": ["2013", "2019 · Harlem Heat"],
+  "Stevie Ray": ["2019 · Harlem Heat"],
+  "Kurt Angle": ["2017"],
+  "Beth Phoenix": ["2017"],
+  "Jeff Jarrett": ["2018"],
+  "Mark Henry": ["2018"],
+  "Batista": ["2020"],
+  "JBL": ["2020"],
+  "Kane": ["2021"],
+  "The Undertaker": ["2022"],
+  "Scott Steiner": ["2022 · The Steiner Brothers"],
+  "Rey Mysterio": ["2023"],
+  "AJ Styles": ["2026"],
+};
 const LEGENDS = ["Ric Flair","Shawn Michaels","Triple H","The Undertaker","John Cena","Kurt Angle","Rey Mysterio","Batista","Booker T","Sting","Jeff Jarrett","Road Dogg","Scott Steiner","CM Punk","Chris Jericho","AJ Styles","Samoa Joe","Kane","Big Show","William Regal","Leon Edwards"];
 
 /* ===== helpers ===== */
@@ -306,6 +334,7 @@ $("#stats").innerHTML = [
   [allMatches.length, "matches & fights", "var(--gold)"],
   [wrestlers.length, "wrestlers seen live", "var(--c2)"],
   [titleMatches.length, "title matches", "var(--gold)"],
+  [Object.keys(HOF).filter(n => PEOPLE[n]).length, "WWE Hall of Famers seen", "var(--gold)"],
   [venues.length, `venues in ${new Set(EVENTS.map(e => e.city)).size} cities`, "var(--c5)"],
   [span, `years — ${EVENTS[0].d.getFullYear()} to ${EVENTS[EVENTS.length-1].d.getFullYear()}`, "#b48cff"],
 ].map(([n,l,c]) => `<div class="stat"><b style="color:${c}">${n}</b><span>${l}</span></div>`).join("");
@@ -319,6 +348,12 @@ const personTile = p => { const c = pcol(p); return `<button class="person" data
 const bySeen = (a,b) => b.apps.length - a.apps.length || b.w - a.w || a.n.localeCompare(b.n);
 $("#topPeople").innerHTML = [...wrestlers].sort(bySeen).slice(0, 8).map(personTile).join("");
 $("#legends").innerHTML = LEGENDS.filter(n => PEOPLE[n]).map(n => personTile(PEOPLE[n])).join("");
+
+/* ===== hall of famers ===== */
+const hofSeen = Object.keys(HOF).filter(n => PEOPLE[n]).sort((a,b) => parseInt(HOF[a][0]) - parseInt(HOF[b][0]) || a.localeCompare(b));
+$("#hofsub").textContent = `${hofSeen.length} WWE Hall of Famers seen live — tap one to see when.`;
+$("#hof").innerHTML = hofSeen.map(n => { const p = PEOPLE[n]; const first = p.apps[0];
+  return `<div class="belt" data-p="${esc(n)}" style="cursor:pointer"><div class="bt">🏛️ ${esc(n)}</div><div class="bm">Inducted ${HOF[n].map(esc).join(" &amp; ")}</div><div class="bd">Seen ${p.apps.length}× · first at ${esc(first.e.promo)}, ${fmtDate(first.e.d)}${HOF[n].length > 1 ? " · <b style='color:var(--gold)'>" + HOF[n].length + "× inductee</b>" : ""}</div></div>`; }).join("");
 
 /* ===== shows ===== */
 let pf = "All";
@@ -382,7 +417,7 @@ addEventListener("hashchange", () => showTab(location.hash.slice(1)));
 /* ===== person sheet ===== */
 function openPerson(n){
   const p = PEOPLE[n]; if (!p) return;
-  $("#sheet").innerHTML = `<button class="x" aria-label="Close">×</button><div class="big">${esc(p.n)}</div>
+  $("#sheet").innerHTML = `<button class="x" aria-label="Close">×</button><div class="big">${esc(p.n)}</div>${HOF[p.n] ? `<div class="tag t" style="display:inline-block;margin-top:6px">🏛️ WWE Hall of Fame ${HOF[p.n].map(esc).join(", ")}</div>` : ""}
     <div class="rec"><div><b>${p.apps.length}</b><span>seen</span></div><div><b style="color:var(--c5)">${p.w}</b><span>wins</span></div><div><b style="color:var(--c)">${p.l}</b><span>losses</span></div>${p.d ? `<div><b>${p.d}</b><span>draws / NC</span></div>` : ""}</div>
     ${p.apps.map(a => { const m = a.m; const opp = a.res === "W" ? (m.l || []) : a.res === "L" ? m.w : m.w.filter(x => x !== p.n);
       return `<div class="appear"><b style="color:${a.res === "W" ? "var(--c5)" : a.res === "L" ? "var(--c)" : "var(--muted)"}">${a.res === "W" ? "WON" : a.res === "L" ? "LOST" : "DRAW"}</b> ${m.s ? `<span class="how">${esc(m.s)}</span>` : ""}<br>vs ${opp.map(esc).join(", ") || "—"}<br><small>${esc(a.e.promo)} · ${fmtDate(a.e.d)} · ${esc(a.e.venue)}, ${esc(a.e.city)}</small></div>`; }).join("")}`;
